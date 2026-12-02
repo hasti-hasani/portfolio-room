@@ -25,13 +25,26 @@ export function buildWindow() {
     map.offset.set((1 - map.repeat.x) / 2, (1 - map.repeat.y) / 2);
     return new THREE.MeshBasicMaterial({ map, toneMapped: false });
   }
-  sky = plane(16, 12, sceneryMaterial('day'), centerX, centerY, sceneryZ);
+  // Bow the centre away from the glass, keeping the outer scenery behind the wall.
+  const scenery = new THREE.PlaneGeometry(16, 12, 96, 1);
+  const vertices = scenery.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i);
+    vertices.setZ(i, -0.15 * Math.exp(-x * x / 1.5));
+  }
+  function backdrop(material) {
+    const mesh = new THREE.Mesh(scenery, material);
+    mesh.position.set(centerX, centerY, sceneryZ);
+    scene.add(mesh);
+    return mesh;
+  }
+  sky = backdrop(sceneryMaterial('day'));
   sky.receiveShadow = false;
   const nightMaterial = sceneryMaterial('night');
   nightMaterial.transparent = true;
   nightMaterial.opacity = 0;
   nightMaterial.depthWrite = false;
-  nightSky = plane(16, 12, nightMaterial, centerX, centerY, sceneryZ);
+  nightSky = backdrop(nightMaterial);
   nightSky.receiveShadow = false;
   // always drawn before the window glass: sorting by centre depth goes wrong for this big plane when the window is seen at an angle (e.g. from the desk)
   nightSky.renderOrder = -1;

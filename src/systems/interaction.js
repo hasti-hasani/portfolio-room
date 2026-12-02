@@ -7,6 +7,7 @@ import { scene, camera, canvas } from '../core/renderer.js';
 import { keys, goTo, walkTo, addLook } from './player.js';
 import { playClick } from './audio.js';
 import { hideHint } from './hint.js';
+import { gatherFairies } from '../world/floatingLights.js';
 import { rackSway } from '../world/rack.js';
 import { catAt, petCat } from '../world/cat.js';
 import { openPanel, closePanel } from '../ui/panels.js';
@@ -44,6 +45,7 @@ export function select(it) {
   if (state.mode !== 'play' || state.simple) return;
   playClick();
   setHover(null);
+  gatherFairies(it);
   if (it.action) { it.action(); return; }
   if (state.panel) closePanel();
   if (it.key === 'garments') rackSway.t = 0;

@@ -7,29 +7,30 @@ const STEP_FILES = {
 const SFX_FILES = ['door_latch', 'door_open', 'door_close'];
 export const sound = { ctx: null, master: null, on: true, steps: { wood: [], rug: [] }, sfx: {} };   // on by default, starts on "Step inside"
 
-// The files are downloaded once the studio itself has loaded (so they don't hold it up), while the intro card is
-// still up; they are decoded once the "Step inside" click has created the audio context.
 const fetchAudio = url => fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
 let audioData = null;
 export function preloadSounds() {
-  audioData ||= {
-    steps: Object.fromEntries(Object.entries(STEP_FILES).map(([kind, files]) => [kind, files.map(fetchAudio)])),
-    sfx: Object.fromEntries(SFX_FILES.map(name => [name, fetchAudio(`assets/sounds/${name}.ogg`)])),
-  };
+  if (audioData) return;
+  const decoder = new OfflineAudioContext(1, 1, 48000);
+  for (const name of SFX_FILES) {
+    fetchAudio('assets/sounds/' + name + '.ogg').then(async data => {
+      if (data) sound.sfx[name] = await decoder.decodeAudioData(data);
+    }).catch(() => {});
+  }
+  audioData = Object.fromEntries(Object.entries(STEP_FILES).map(([kind, files]) => [kind, files.map(fetchAudio)]));
 }
 const decodeAudio = data => data.then(b => b ? sound.ctx.decodeAudioData(b) : Promise.reject());
-
 export function startAudio() {
   if (!sound.ctx) {
     preloadSounds();
-    const ctx = sound.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = sound.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     sound.master = ctx.createGain();
     sound.master.gain.value = 0;
     sound.master.connect(ctx.destination);
-    for (const [kind, files] of Object.entries(audioData.steps)) {
+    for (const [kind, files] of Object.entries(audioData)) {
       files.forEach(f => decodeAudio(f).then(buf => sound.steps[kind].push(buf)).catch(() => {}));   // missing files just mean fewer variations
     }
-    for (const [name, data] of Object.entries(audioData.sfx)) decodeAudio(data).then(buf => { sound.sfx[name] = buf; }).catch(() => {});
+
   }
   sound.ctx.resume();
   sound.master.gain.setTargetAtTime(0.8, sound.ctx.currentTime, 0.1);

@@ -15,7 +15,7 @@ export function buildLeaves() {
   shape.quadraticCurveTo(-0.027, -0.006, -0.004, 0.034);
   shape.quadraticCurveTo(0.026, 0.005, 0, -0.035);
   const geometry = new THREE.ShapeGeometry(shape, 6);
-  for (const color of [0xe47c36, 0xc85929]) {
+  for (const color of [0xe47c36, 0xc85929, 0xda6931, 0xcb702e]) {
     const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
     mesh.visible = false;
     mesh.userData.noPick = true;
@@ -24,9 +24,9 @@ export function buildLeaves() {
   }
 }
 
-export function updateLeaves(dt, daytime) {
+export function updateLeaves(dt) {
   nextFall -= dt;
-  if (daytime && nextFall <= 0) {
+  if (nextFall <= 0) {
     const leaf = leaves.find(({ mesh }) => !mesh.visible);
     if (leaf) {
       Object.assign(leaf, {
@@ -37,7 +37,7 @@ export function updateLeaves(dt, daytime) {
       });
       leaf.mesh.scale.setScalar(between(0.8, 1.15));
       leaf.mesh.visible = true;
-      nextFall = between(2.4, 6.8);
+      nextFall = between(1.7, 3.9);
     }
   }
   if (!leaves.some(({ mesh }) => mesh.visible)) return;

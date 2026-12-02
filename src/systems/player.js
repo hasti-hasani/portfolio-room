@@ -98,7 +98,7 @@ export function updatePlayer(dt) {
     const waiting = sound.on && !(sound.sfx.door_latch && sound.sfx.door_open) && (state.introWait += dt) < 1.5;
     const t0 = state.introT, t = (state.introT += waiting ? 0 : dt);
     const crossed = at => t0 < at && t >= at;
-    if (crossed(0.2)) { playSfx('door_latch'); playSfx('door_open', { delay: 0.1, rate: 0.92 }); }   // handle, then the heavy door swings
+    if (t0 === 0 && t > 0) { playSfx('door_latch'); playSfx('door_open', { delay: 0.1, rate: 0.92 }); }   // handle, then the heavy door swings
     if (crossed(3.1)) playSfx('door_close');                                                         // shuts behind you
     const open = t < 2.6 ? ease(clamp01(t / 1.1)) : 1 - ease(clamp01((t - 2.6) / 0.9));
     door.rotation.y = open * 1.45;

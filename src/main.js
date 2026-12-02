@@ -55,6 +55,7 @@ try {
 // ---------- build the room ----------
 // The order matters: pieces that use the shared random sequence (floor, curtains, plants, books, garments)
 // must take their numbers in the same order every time, or they would look different.
+preloadSounds();
 mark('start');
 buildLights();
 buildRoom();
@@ -114,7 +115,7 @@ enter.addEventListener('click', () => {
 function ready() {
   mark('textures');
   enter.textContent = 'Almost ready…';
-  preloadSounds();   // now that the studio is in, the door and footstep sounds can download
+
   scene.traverse(o => [o.material].flat().forEach(m => m && MAP_KEYS.concat('envMap').forEach(k => m[k]?.isTexture && renderer.initTexture(m[k]))));
   renderer.compileAsync(scene, camera).catch(() => {}).finally(() => {
     enter.disabled = false; enter.textContent = 'Step inside';

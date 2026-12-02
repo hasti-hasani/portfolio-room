@@ -11,11 +11,11 @@ export let hemi, sun, bounce;
 export function buildLights() {
   hemi = new THREE.HemisphereLight(0xfff8f2, 0xf0e0d4, HQ ? 0.5 : 1.9);
   scene.add(hemi);
-  sun = new THREE.DirectionalLight(0xfff0d6, 1.9);   // gentle daylight: brighter washed the pastels out
+  sun = new THREE.DirectionalLight(0xffdf9f, 1.45);   // soft golden sunlight from the sunset window
   sun.position.set(2.5, 4.6, -6.5);
   sun.target.position.set(0.8, 0, 0.3);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(isTouch ? 512 : 2048);
+  sun.shadow.mapSize.setScalar(isTouch ? 512 : 1024);
   Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 25 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;

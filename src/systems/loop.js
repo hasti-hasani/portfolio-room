@@ -9,8 +9,9 @@ import { renderer, scene, camera, canvas } from '../core/renderer.js';
 import { updatePlayer, marker } from './player.js';
 import { updateHover } from './interaction.js';
 import { updateHotspots } from './interactives.js';
-import { mood, updateMood, moodChanging } from './mood.js';
+import { updateMood, moodChanging } from './mood.js';
 import { updateMusic } from './music.js';
+import { updateFloatingLights } from '../world/floatingLights.js';
 import { updateLeaves } from '../world/leaves.js';
 import { updateRack, rackMoving } from '../world/rack.js';
 import { updateCat, catWantsFrame } from '../world/cat.js';
@@ -45,7 +46,8 @@ function loop(now) {
 
   updatePlayer(dt);
   updateMood(dt);
-  updateLeaves(dt, mood.target === 0);
+  if (state.mode === 'play') updateFloatingLights(dt);
+  updateLeaves(dt);
   updateMusic(dt, clock.elapsedTime);
   updateRack(dt);
   updateCat(dt);
