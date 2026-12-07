@@ -94,8 +94,8 @@ export function initInput() {
         setHover(null);
       }
       if (ptr.dragged) {
-        const k = isTouch ? 0.005 : 0.0035;
-        addLook((e.clientX - ptr.x) * k, (e.clientY - ptr.y) * k);
+        const k = e.pointerType === 'touch' ? 0.0045 : 0.0032;
+        addLook((e.clientX - ptr.x) * k, (e.clientY - ptr.y) * k * 0.8);
         state.tween = null;
         hideHint();
       }

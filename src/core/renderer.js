@@ -4,12 +4,21 @@ import { isTouch, HQ } from '../config.js';
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf6e7df);
 
-export const camera = new THREE.PerspectiveCamera(isTouch ? 75 : 68, innerWidth / innerHeight, 0.05, 60);
+export const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.05, 60);
 camera.rotation.order = 'YXZ';
 
-// Phones too: below their dense screens' resolution everything looks soft, and the extra pixels stand in for edge smoothing.
-// Sharp enough on high-DPI screens, at about half the pixels of 2×.
-export const START_DPR = Math.min(devicePixelRatio, 1.5);
+export function updateRoomProjection() {
+  camera.aspect = innerWidth / Math.max(1, innerHeight);
+  const verticalFor = horizontal => 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(horizontal / 2)) / camera.aspect);
+  // Keep the side walls from stretching on wide screens and leave room to look around in portrait.
+  const vertical = THREE.MathUtils.clamp(THREE.MathUtils.degToRad(58), verticalFor(42), verticalFor(94));
+  camera.fov = Math.min(80, THREE.MathUtils.radToDeg(vertical));
+  camera.updateProjectionMatrix();
+}
+updateRoomProjection();
+
+// Start with a smaller drawing buffer on touch devices, before adaptive quality has frame samples.
+export const START_DPR = Math.min(devicePixelRatio, isTouch ? 1.25 : 1.5);
 
 export let renderer, canvas;
 // Daylight exposure; the night mood has its own (systems/mood.js). 1.05 washed the pastels out to white.

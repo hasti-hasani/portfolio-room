@@ -10,10 +10,7 @@ import { frame, invalidate } from '../core/frame.js';
 import { renderer, scene, camera } from '../core/renderer.js';
 
 export const BED = { x: -2.58, z: -2.18, r: 0.28 };   // in the corner between the work desk and the west wall
-const ANIM_FPS = 30;   // the cat alone is drawn at 30 frames a second: smooth enough for a cat, half the work
-
-let cat = null, due = 0, wantFrame = false;
-const sphere = new THREE.Sphere(), frustum = new THREE.Frustum(), proj = new THREE.Matrix4();
+let cat = null, visibleLastFrame = false, wantFrame = false;
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), visitor = new THREE.Vector3();
 
 // A round donut bed tucked in the corner beside the desk: a plump quilted bolster in blush, lower at the front where
@@ -81,7 +78,6 @@ export function buildCat() {
       obstacles,
       avoid: () => visitor.set(camera.position.x, 0, camera.position.z),   // it steps out of the visitor's way
       start: { x: -0.6, z: -1.2, yaw: 0.2 },   // on the open floor in front of the desk, facing the door you come in by
-      animationFps: ANIM_FPS,
     }))
     .then(c => {
       cat = c;
@@ -103,16 +99,9 @@ export function buildCat() {
 
 // Every frame: the cat thinks and walks even off screen (cheap); it asks for a new picture only while you can see it
 export function updateCat(dt) {
-  wantFrame = false;
-  if (!cat || !cat.object.visible) return;
-  cat.update(dt, camera);
-  sphere.center.set(cat.position.x, 0.22, cat.position.z);
-  sphere.radius = 0.5;
-  proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  frustum.setFromProjectionMatrix(proj);
-  if (!frustum.intersectsSphere(sphere)) { due = 0; return; }
-  due += dt;
-  if (due >= 1 / ANIM_FPS - 1e-3) { due = 0; wantFrame = true; }
+  const visible = Boolean(cat?.object.visible && cat.update(dt, camera));
+  wantFrame = visible || visibleLastFrame;
+  visibleLastFrame = visible;
 }
 export const catWantsFrame = () => wantFrame;
 

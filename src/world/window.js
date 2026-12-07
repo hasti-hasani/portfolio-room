@@ -14,27 +14,34 @@ export function buildWindow() {
   buildLeaves();
   const centerX = (WIN.x0 + WIN.x1) / 2;
   const centerY = (WIN.y0 + WIN.y1) / 2;
-  const sceneryZ = -Z - T / 2 - 0.65;
+  const sceneryRadius = 32;
+  const halfArc = Math.PI / 2;
+  const sceneryWidth = 2 * halfArc * sceneryRadius;
+  const sceneryHeight = 72;
+  const imageWidth = 30;
+  const sceneryZ = -Z - T / 2 - 0.1 - sceneryRadius;
   const loader = new THREE.TextureLoader();
   function sceneryMaterial(time) {
     const map = loader.load(import.meta.env.BASE_URL + 'assets/textures/window-' + time + '.jpg');
     map.colorSpace = THREE.SRGBColorSpace;
     // Extend the landscape for oblique views while keeping the main image framed head-on.
     map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;
-    map.repeat.set(16 / 2.8, 12 / (2.8 * 1.052));
+    map.repeat.set(sceneryWidth / imageWidth, sceneryHeight / (imageWidth * 1.052));
     map.offset.set((1 - map.repeat.x) / 2, (1 - map.repeat.y) / 2);
     return new THREE.MeshBasicMaterial({ map, toneMapped: false });
   }
-  // Bow the centre away from the glass, keeping the outer scenery behind the wall.
-  const scenery = new THREE.PlaneGeometry(16, 12, 96, 1);
+  // Give the mountains enough depth to move past the window bars as the viewer walks.
+  const scenery = new THREE.PlaneGeometry(sceneryWidth, sceneryHeight, 96, 1);
   const vertices = scenery.attributes.position;
   for (let i = 0; i < vertices.count; i++) {
-    const x = vertices.getX(i);
-    vertices.setZ(i, -0.15 * Math.exp(-x * x / 1.5));
+    const angle = vertices.getX(i) / sceneryRadius;
+    vertices.setX(i, sceneryRadius * Math.sin(angle));
+    vertices.setZ(i, sceneryRadius * (1 - Math.cos(angle)));
   }
   function backdrop(material) {
     const mesh = new THREE.Mesh(scenery, material);
     mesh.position.set(centerX, centerY, sceneryZ);
+    mesh.userData.noPick = true;
     scene.add(mesh);
     return mesh;
   }
@@ -46,7 +53,7 @@ export function buildWindow() {
   nightMaterial.depthWrite = false;
   nightSky = backdrop(nightMaterial);
   nightSky.receiveShadow = false;
-  // always drawn before the window glass: sorting by centre depth goes wrong for this big plane when the window is seen at an angle (e.g. from the desk)
+  // Draw the night layer before the glass regardless of view angle.
   nightSky.renderOrder = -1;
 
   const wz0 = -Z - T / 2 - 0.03, wz1 = -Z - T / 2 + 0.03;

@@ -4,8 +4,8 @@
 // scrolled out of view. The loop stops completely and starts again when it comes back.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
-import { frame, invalidate, shadows, pace } from '../core/frame.js';
-import { renderer, scene, camera, canvas } from '../core/renderer.js';
+import { frame, invalidate, shadows } from '../core/frame.js';
+import { renderer, scene, camera, canvas, updateRoomProjection } from '../core/renderer.js';
 import { updatePlayer, marker } from './player.js';
 import { updateHover } from './interaction.js';
 import { updateHotspots } from './interactives.js';
@@ -22,11 +22,10 @@ const clock = new THREE.Clock();
 const lastCam = new THREE.Matrix4(), lastProj = new THREE.Matrix4();
 
 function needsRender(raw) {
-  camera.updateMatrixWorld();
   const moved = !lastCam.equals(camera.matrixWorld) || !lastProj.equals(camera.projectionMatrix);
   const busy = state.mode === 'intro' || moodChanging() || rackMoving()
     || marker.material.opacity > 0 || frame.marker > 0   // incl. the frame the marker fades out
-    || catWantsFrame();                                  // the cat is in view (30 frames a second)
+    || catWantsFrame();                                  // the cat is in view
   frame.marker = marker.material.opacity;
   if (!(moved || busy || frame.dirty || (frame.idle += raw) > 1)) return false;
   frame.dirty = false; frame.idle = 0;
@@ -34,17 +33,15 @@ function needsRender(raw) {
   return true;
 }
 
-let lastRun = -1e9;
-function loop(now) {
+function loop() {
   if (!visible()) { view.running = false; return; }
   requestAnimationFrame(loop);
-  if (now - lastRun < 750 / pace.fps) return;   // too soon for the frame rate we keep (¾ of the interval: screens tick a little unevenly)
-  lastRun = now;
   // capped at 0.1 s: a lower cap made walking and turning slow down on devices drawing under 20 frames a second
   const raw = clock.getDelta(), dt = Math.min(raw, 0.1);
   const t0 = performance.now(), shadowRedraw = shadows.dirty;
 
   updatePlayer(dt);
+  camera.updateMatrixWorld();
   updateMood(dt);
   if (state.mode === 'play') updateFloatingLights(dt);
   updateLeaves(dt);
@@ -54,9 +51,9 @@ function loop(now) {
   updateHover();
   updateHotspots();
 
-  const drawn = needsRender(raw);
+  const drawn = !frame.hold && needsRender(raw);
   checkPerf(raw, drawn);
-  if (drawn && !frame.hold) {
+  if (drawn) {
     if (shadows.dirty) { shadows.dirty = false; renderer.shadowMap.needsUpdate = true; }
     renderer.render(scene, camera);
   }
@@ -77,8 +74,7 @@ export function startLoop() {
   document.addEventListener('visibilitychange', resume);
   new IntersectionObserver(([e]) => { view.onScreen = e.isIntersecting; resume(); }).observe(canvas);
   addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
+    updateRoomProjection();
     renderer.setSize(innerWidth, innerHeight);
     invalidate();
   });

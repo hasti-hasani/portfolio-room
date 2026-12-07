@@ -1,6 +1,6 @@
 // The visitor: walking in through the door, walking (keys or click-to-walk), easing to an object, and the camera.
 import * as THREE from 'three';
-import { X, Z, EYE, RADIUS, SPEED, START, isTouch } from '../config.js';
+import { X, Z, EYE, RADIUS, SPEED, START } from '../config.js';
 import { clamp01, ease } from '../util.js';
 import { state } from '../core/state.js';
 import { camera, scene } from '../core/renderer.js';
@@ -20,14 +20,21 @@ const approach = (k, dt) => 1 - Math.exp(-k * dt);
 // Drag-to-look: the pointer only adds to what is still to turn; the camera turns toward it over a few frames.
 // Applying every pointer event straight to the camera made it jump in steps on slower devices.
 const look = { yaw: 0, pitch: 0 };
-const LOOK = isTouch ? 14 : 20;
+const LOOK_RESPONSE = 26, MAX_LOOK_SPEED = 2.45, MAX_PENDING_LOOK = 0.18;
 export function addLook(dyaw, dpitch) {
   look.yaw += dyaw;
   look.pitch = THREE.MathUtils.clamp(player.pitch + look.pitch + dpitch, -1.1, 1.1) - player.pitch;
+  // Limit queued motion so the view settles promptly after a fast drag.
+  const pending = Math.hypot(look.yaw, look.pitch);
+  if (pending > MAX_PENDING_LOOK) {
+    look.yaw *= MAX_PENDING_LOOK / pending;
+    look.pitch *= MAX_PENDING_LOOK / pending;
+  }
 }
 function applyLook(dt) {
-  if (!look.yaw && !look.pitch) return;
-  const a = Math.abs(look.yaw) + Math.abs(look.pitch) < 2e-4 ? 1 : approach(LOOK, dt);
+  const pending = Math.hypot(look.yaw, look.pitch);
+  if (!pending) return;
+  const a = Math.min(pending < 2e-4 ? 1 : approach(LOOK_RESPONSE, dt), MAX_LOOK_SPEED * dt / pending);
   player.yaw += look.yaw * a; look.yaw -= look.yaw * a;
   player.pitch += look.pitch * a; look.pitch -= look.pitch * a;
   if (a === 1) look.yaw = look.pitch = 0;
@@ -67,10 +74,11 @@ export function goTo(view, done) {
   closeUp.tk = f.k; closeUp.tox = f.ox;
   const from = { x: player.x, z: player.z, yaw: player.yaw, pitch: player.pitch };
   const dyaw = Math.atan2(Math.sin(view.yaw - from.yaw), Math.cos(view.yaw - from.yaw));
+  const turn = Math.hypot(dyaw, view.pitch - from.pitch);
   const dist = Math.hypot(view.x - from.x, view.z - from.z);
   state.tween = {
     from, to: { x: view.x, z: view.z, yaw: from.yaw + dyaw, pitch: view.pitch }, t: 0,
-    dur: THREE.MathUtils.clamp(dist / 1.6 + Math.abs(dyaw) * 0.25, 0.5, 1.8), done,
+    dur: Math.max(THREE.MathUtils.clamp(dist / 1.6, 0.5, 1.8), 1.5 * turn / MAX_LOOK_SPEED), done,
   };
 }
 
@@ -105,17 +113,19 @@ export function updatePlayer(dt) {
     const k = ease(clamp01((t - 0.55) / 1.9));
     player.z = 3.9 + (START.z - 3.9) * k;
     player.yaw = START.yaw * k;
+    player.pitch = THREE.MathUtils.lerp(-0.02, START.pitch, k);
     if (t > 3.5) { state.mode = 'play'; showHint(); }
   } else if (state.tween) {
     const tw = state.tween;
     tw.t += dt / tw.dur;
-    const k = ease(clamp01(tw.t));
+    const t = clamp01(tw.t);
+    const k = t * t * (3 - 2 * t);
     for (const p of ['x', 'z', 'yaw', 'pitch']) player[p] = tw.from[p] + (tw.to[p] - tw.from[p]) * k;
     if (tw.t >= 1) { state.tween = null; tw.done?.(); }
   } else if (state.mode === 'play' && !state.panel && !state.simple) {
     let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     let s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-    player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 1.8 * dt;
+    player.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * 1.55 * dt;
     let tx = 0, tz = 0;   // the velocity we want
     if (f || s) {
       state.walk = null;

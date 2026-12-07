@@ -25,7 +25,7 @@ so a push publishes the live site. README.md has the commands and folder map; th
   the light count and so needs new shaders; keep the stages in `warmMoods` in sync if lights change.
 - **Quality**: `HQ` is false only when opened as a `file://` page (plain colours, no textures).
   `isTouch` (pointer: coarse) picks 512 textures, 1024 canvases, 4× filtering; desktop gets 1k, 2048 and 8×.
-  Auto quality (`systems/quality.js`) caps at 30 fps, then steps resolution 1.5 → 1.25 → 1.
+  Auto quality (`systems/quality.js`) lowers resolution during sustained slow rendering, down to 70% if needed.
 
 ## Look: where the knobs are
 

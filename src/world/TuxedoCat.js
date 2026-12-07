@@ -1072,7 +1072,7 @@ export class TuxedoCat {
 
     // animate only when visible, and no faster than animationFps
     st.animAcc += dt;
-    if (this.animStep && st.animAcc < this.animStep) return;
+    if (this.animStep && st.animAcc < this.animStep) return false;
     let visible = true;
     if (camera) {
       _sphere.center.set(st.x * k, this.floorY + 0.22 * k, st.z * k);
@@ -1112,6 +1112,7 @@ export class TuxedoCat {
       this.lockFeet(st.animAcc);
     }
     st.animAcc = 0;
+    return visible;
   }
 }
 

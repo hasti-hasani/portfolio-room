@@ -19,4 +19,4 @@ export const X = 3, Z = 2.5, H = 2.8, T = 0.2;          // half-width, half-dept
 export const EYE = 1.55, RADIUS = 0.28, SPEED = 1.7;
 export const WIN = { x0: 0.0, x1: 1.95, y0: 0.45, y1: 2.5 };   // a tall studio window in the north wall
 export const DOOR = { x0: 0.35, x1: 1.25, h: 2.1 };            // door in the south wall
-export const START = { x: 0.8, z: 1.6, yaw: 0.15 };
+export const START = { x: 0.8, z: 1.6, yaw: 0.15, pitch: -0.10 };
