@@ -12,9 +12,9 @@ export const hangers = [];
 export const rackSway = { t: 99 };   // seconds since the garments were last touched
 
 // A simple dress shape, also the stand-in in the 3D viewer until a CLO3D model is added
-export function dressGeometry(height = 1.1) {
+export function dressGeometry(height = 1.1, flare = 1) {
   const pts = [[0.3, 0], [0.26, 0.18], [0.2, 0.42], [0.13, 0.58], [0.115, 0.64], [0.14, 0.74], [0.15, 0.84], [0.12, 0.92], [0.07, 0.97], [0.0, 0.98]]
-    .map(([r, y]) => new THREE.Vector2(r * height, y * height));
+    .map(([r, y]) => new THREE.Vector2(r * 1.1 * (1 + (flare - 1) * Math.max(0, 1 - y / 0.58)), y * height));
   const geo = new THREE.LatheGeometry(pts, 32);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {   // soft pleats toward the hem

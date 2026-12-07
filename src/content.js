@@ -107,10 +107,24 @@ export default {
   },
 
   // The clothing rack — CLO3D garments. "color" tints the dress on each hanger.
+  wardrobeCharacter: { title: "Woman Base Character", model: "assets/models/woman-base-character.glb" },
   garments: [
-    { title: "Garment one", year: "2026", summary: "Fabric, technique, idea.", model: "", image: "", color: "#e8b9b5" },
-    { title: "Garment two", year: "2025", summary: "", model: "", image: "", color: "#b7cbb0" },
-    { title: "Garment three", year: "2025", summary: "", model: "", image: "", color: "#c2d6e2" },
+    { title: "Blush midi", color: "#e8b9b5", length: 1.1, flare: 1 },
+    { title: "Sage mini", color: "#b7cbb0", length: 0.8, flare: 0.65 },
+    { title: "Blue maxi", color: "#c2d6e2", length: 1.35, flare: 0.85 },
+    // Sample garments for testing the fitting room.
+    { title: "Lilac mini", color: "#b9a2d0", length: 0.76, flare: 1.24 },
+    { title: "Butter midi", color: "#ecd18a", length: 1.05, flare: 1.42 },
+    { title: "Ink maxi", color: "#454a67", length: 1.43, flare: 0.76 },
+    { title: "Peach mini", color: "#efad90", length: 0.84, flare: 1.12 },
+    { title: "Teal midi", color: "#518c87", length: 1.16, flare: 0.88 },
+    { title: "Cherry midi", color: "#aa455b", length: 1.07, flare: 1.34 },
+    { title: "Ivory maxi", color: "#e9dec7", length: 1.46, flare: 1.16 },
+    { title: "Olive mini", color: "#87916c", length: 0.78, flare: 0.72 },
+    { title: "Cocoa midi", color: "#8d6352", length: 1.2, flare: 0.95 },
+    { title: "Rose maxi", color: "#bf7b91", length: 1.39, flare: 1.38 },
+    { title: "Cobalt mini", color: "#607bc0", length: 0.88, flare: 1.04 },
+    { title: "Apricot midi", color: "#d49466", length: 1.12, flare: 1.26 },
   ],
 
   // Shown only when someone clicks a painting, or the little label on the corner of the rug
