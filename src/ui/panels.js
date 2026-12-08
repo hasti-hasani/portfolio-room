@@ -3,7 +3,7 @@ import P from '../content.js';
 import { $, h } from '../util.js';
 import { state } from '../core/state.js';
 import { closeUp } from '../systems/player.js';
-import { openViewer, disposeViewer, wearGarment, twirlViewer } from './viewer.js';
+import { openViewer, disposeViewer, setViewerColors, setViewerFaceFocus } from './viewer.js';
 
 const meta = item => [item.venue || item.issuer, item.year].filter(Boolean).join(' · ');
 const thumb = (item, fallback) => item.image
@@ -26,25 +26,87 @@ export const PANELS = {
   articles: { title: 'Articles', render: el => (P.articles || []).forEach(a => el.append(card(a, { image: false, linkText: 'Read' }))) },
   certificates: { title: 'Certificates', render: el => el.append(h('div', { class: 'grid' }, (P.certificates || []).map(c => card(c)))) },
   garments: {
-    title: 'Studio Fitting Room',
+    title: 'Digital Atelier',
     render: el => {
       const garments = P.garments || [];
+      const avatars = P.wardrobeAvatars || [];
       if (el.id !== 'panel-body') {
         el.append(h('div', { class: 'grid' }, garments.map(garment => card(garment, { image: false }))));
         return;
       }
       const character = h('div', { class: 'wardrobe-character' });
-      const look = h('strong', { class: 'wardrobe-look', 'aria-live': 'polite' });
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const spin = h('button', { type: 'button', class: 'wardrobe-spin', onclick: () => {
-        twirlViewer(character, motion.matches);
-      } }, h('span', { 'aria-hidden': 'true' }, '↻'), 'Twirl');
       const curtains = [h('span'), h('span')];
       const stage = h('div', { class: 'wardrobe-stage' }, character,
-        h('div', { class: 'wardrobe-curtains', 'aria-hidden': 'true' }, curtains),
-        h('div', { class: 'wardrobe-caption' }, look, h('span', {}, 'Drag left or right to rotate')),
-        spin);
-      const menu = h('div', { class: 'wardrobe-menu', role: 'group', 'aria-label': 'Choose a garment' });
+        h('div', { class: 'wardrobe-curtains', 'aria-hidden': 'true' }, curtains));
+      const status = h('p', { class: 'wardrobe-status', role: 'status', hidden: true });
+      const clothing = h('div', { class: 'wardrobe-menu', role: 'group', 'aria-label': 'Clothing' });
+      const menu = h('div', { class: 'wardrobe-menu', role: 'group', 'aria-label': 'Hairstyles' });
+      const colors = { skin: '#ffffff', eyes: null, hair: null };
+      const swatches = (label, key, options) => {
+        const group = h('div', { class: 'wardrobe-swatches', role: 'group', 'aria-label': label });
+        const selectedName = h('span', { class: 'wardrobe-color-name' }, options[0][0]);
+        for (const [name, preview, color] of options) {
+          group.append(h('button', {
+            type: 'button', 'aria-label': name, title: name, style: `--swatch: ${preview}`,
+            'aria-pressed': String(colors[key] === color),
+            onclick: event => {
+              for (const button of group.children) button.setAttribute('aria-pressed', String(button === event.currentTarget));
+              colors[key] = color;
+              selectedName.textContent = name;
+              setViewerColors(character, colors);
+            },
+          }));
+        }
+        return h('div', { class: 'wardrobe-color' }, h('div', { class: 'wardrobe-color-heading' },
+          h('strong', {}, label), selectedName), group);
+      };
+      const hairColors = swatches('Hair color', 'hair', [
+        ['Original', '#30211e', null],
+        ['Soft black', '#241e23', '#282129'],
+        ['Chestnut', '#6c4131', '#743f2b'],
+        ['Copper', '#a76240', '#ab5833'],
+        ['Honey blonde', '#cda36c', '#d8a77c'],
+        ['Silver', '#a69ea1', '#a69ea1'],
+      ]);
+      const hairSection = h('div', { class: 'wardrobe-appearance-section' }, menu, hairColors);
+      const skinSection = h('div', { class: 'wardrobe-appearance-section', hidden: true },
+        swatches('Skin color', 'skin', [
+          ['Original skin', '#e7c7b9', '#ffffff'],
+          ['Warm beige', '#d2a183', '#ecc6a6'],
+          ['Tan', '#b37c5f', '#d2a184'],
+          ['Brown', '#875542', '#ac7964'],
+          ['Deep brown', '#623e34', '#875b4e'],
+        ]));
+      const eyesSection = h('div', { class: 'wardrobe-appearance-section', hidden: true },
+        swatches('Eye color', 'eyes', [
+          ['Original eyes', '#767663', null],
+          ['Brown eyes', '#734932', '#9d6343'],
+          ['Green eyes', '#587456', '#6b9d65'],
+          ['Blue eyes', '#557c9c', '#689dc9'],
+          ['Gray eyes', '#82878d', '#a8afb7'],
+        ]));
+      const categories = h('div', { class: 'wardrobe-categories', role: 'group', 'aria-label': 'Appearance category' });
+      const sections = [['Hair', hairSection], ['Eyes', eyesSection], ['Skin', skinSection]];
+      for (const [label, section] of sections) {
+        categories.append(h('button', {
+          type: 'button', 'aria-pressed': String(!section.hidden),
+          onclick: event => {
+            for (const [, panel] of sections) panel.hidden = panel !== section;
+            for (const button of categories.children) button.setAttribute('aria-pressed', String(button === event.currentTarget));
+          },
+        }, label));
+      }
+      const appearanceOptions = h('div', { hidden: true }, categories, sections.map(([, section]) => section));
+      const clothingTab = h('button', { type: 'button', 'aria-pressed': 'true', onclick: () => showOptions(false) }, 'Clothing');
+      const appearanceTab = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => showOptions(true) }, 'Appearance');
+      const showOptions = appearance => {
+        setViewerFaceFocus(character, appearance);
+        clothing.hidden = appearance;
+        appearanceOptions.hidden = !appearance;
+        clothingTab.setAttribute('aria-pressed', String(!appearance));
+        appearanceTab.setAttribute('aria-pressed', String(appearance));
+      };
       let curtainAnimations = [];
       const sweep = (closing, duration) => curtains.map((curtain, index) => {
         const hidden = `translateX(${index === 0 ? -101 : 101}%)`;
@@ -54,43 +116,59 @@ export const PANELS = {
           duration, easing: 'ease-in-out', fill: 'both',
         });
       });
-      const select = async (garment, selected, initial = false) => {
-        if (selected.getAttribute('aria-pressed') === 'true') return;
-        for (const button of menu.children) button.setAttribute('aria-pressed', String(button === selected));
-        if (!initial && !motion.matches) {
-          const previous = curtainAnimations;
-          curtainAnimations = sweep(true, 220);
-          previous.forEach(animation => animation.cancel());
-          selected.firstElementChild.animate(
-            [{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '5deg' }, { rotate: '0deg' }],
-            { duration: 460, easing: 'ease-out' },
-          );
-          const result = await Promise.allSettled(curtainAnimations.map(animation => animation.finished));
-          if (result.some(animation => animation.status === 'rejected') || !stage.isConnected) return;
+      let latest = 0;
+      let outfitIndex = 0;
+      let avatarIndex = 0;
+      const select = async (nextOutfit, nextAvatar, initial = false) => {
+        if (!initial && nextOutfit === outfitIndex && nextAvatar === avatarIndex && status.hidden) return;
+        const request = ++latest;
+        curtainAnimations.forEach(animation => animation.cancel());
+        curtainAnimations = [];
+        status.textContent = 'Loading look?';
+        status.hidden = false;
+        const avatar = avatars[nextAvatar];
+        const shown = await openViewer({ ...garments[nextOutfit], ...avatar }, character, {
+          beforeShow: async () => {
+            if (request !== latest || !stage.isConnected) return false;
+            if (initial || motion.matches) return true;
+            curtainAnimations = sweep(true, 180);
+            const results = await Promise.allSettled(curtainAnimations.map(animation => animation.finished));
+            return stage.isConnected && results.every(result => result.status === 'fulfilled');
+          },
+        });
+        if (request !== latest || !stage.isConnected) return;
+        if (curtainAnimations.length) {
           const closed = curtainAnimations;
-          curtainAnimations = sweep(false, 340);
+          curtainAnimations = sweep(false, 240);
           closed.forEach(animation => animation.cancel());
-        } else {
-          curtainAnimations.forEach(animation => animation.cancel());
-          curtainAnimations = [];
         }
-        stage.style.setProperty('--stage-light', garment.color);
-        look.textContent = garment.title;
-        wearGarment(character, garment);
+        status.hidden = shown;
+        if (shown) {
+          outfitIndex = nextOutfit;
+          avatarIndex = nextAvatar;
+          hairColors.hidden = avatar.hairStyle === 'base';
+          for (const [index, button] of Array.from(menu.children).entries()) button.setAttribute('aria-pressed', String(index === avatarIndex));
+          for (const [index, button] of Array.from(clothing.children).entries()) button.setAttribute('aria-pressed', String(index === outfitIndex));
+        } else {
+          status.textContent = 'Could not load the look. Select it to retry.';
+        }
       };
-      for (const garment of garments) {
-        const button = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => select(garment, button) },
-          h('span', { class: 'wardrobe-thumbnail', 'aria-hidden': 'true', style: `--fabric: ${garment.color}; --dress-length: ${garment.length}; --flare: ${garment.flare}` },
-            h('span', { class: 'wardrobe-hanger' }),
-            garment.image ? h('img', { src: garment.image, alt: '', loading: 'lazy' }) : h('span', { class: 'wardrobe-silhouette' })),
-          h('span', {}, garment.title),
-          h('span', { class: 'wardrobe-selection', 'aria-hidden': 'true' }, '✓'));
-        menu.append(button);
+      if (garments.length && avatars.length) {
+        avatars.forEach((avatar, index) => menu.append(h('button', {
+          type: 'button', 'aria-pressed': 'false', onclick: () => select(outfitIndex, index),
+        }, h('span', { class: 'wardrobe-avatar', 'aria-hidden': 'true', 'data-style': avatar.hairStyle }),
+        h('span', {}, avatar.hair), h('span', { class: 'wardrobe-selection', 'aria-hidden': 'true' }, '✓'))));
+        garments.forEach((garment, index) => clothing.append(h('button', {
+          type: 'button', 'aria-pressed': 'false', onclick: () => select(index, avatarIndex),
+        }, h('img', { class: 'wardrobe-thumbnail', src: garment.image, alt: '', width: 300, height: 360 }),
+        h('span', {}, garment.title), h('span', { class: 'wardrobe-selection', 'aria-hidden': 'true' }, '✓'))));
       }
       el.append(h('div', { class: 'wardrobe' }, stage,
-        h('div', { class: 'wardrobe-options' }, h('h3', {}, 'On the rack'), menu)));
-      openViewer(P.wardrobeCharacter, character, { character: true, rotating: false });
-      if (garments.length) select(garments[0], menu.firstElementChild, true);
+        h('p', { class: 'wardrobe-intro' }, 'Explore my 3D fashion designs through an interactive styling experience.'),
+        h('div', { class: 'wardrobe-options' },
+          h('div', { class: 'wardrobe-tabs', role: 'group', 'aria-label': 'Styling options' }, clothingTab, appearanceTab),
+          clothing, appearanceOptions, status)));
+      if (clothing.children.length) select(0, 0, true);
     },
   },
   // the paintings and the rug: picture, artist / origin line and a short text

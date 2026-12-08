@@ -100,6 +100,8 @@ initInput();
 initSoundButton($('#sound-btn'));
 startLoop();
 
+// Temporary fitting room preview on local refresh.
+
 // ---------- intro: "Step inside", then walk in through the door ----------
 const enter = $('#enter');
 enter.addEventListener('click', () => {

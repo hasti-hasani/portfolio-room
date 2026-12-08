@@ -5,8 +5,6 @@ import dracoScript from 'three/addons/libs/draco/gltf/draco_decoder.js?url';
 import dracoWasm from 'three/addons/libs/draco/gltf/draco_decoder.wasm?url';
 import dracoWrapper from 'three/addons/libs/draco/gltf/draco_wasm_wrapper.js?url';
 import { h } from '../util.js';
-import { C } from '../config.js';
-import { dressGeometry } from '../world/rack.js';
 
 const viewers = new Map();
 let dracoLoader;
@@ -15,77 +13,145 @@ const dracoFiles = {
   'draco_decoder.wasm': dracoWasm,
   'draco_wasm_wrapper.js': dracoWrapper,
 };
+const shortHairFlyaways = new Set(['Material_Hair_276921', 'Material_Hair_276936']);
 
-function placeholderDress(item) {
-  return new THREE.Mesh(dressGeometry(item.length, item.flare), new THREE.MeshStandardMaterial({ color: item.color || '#e8b9b5', roughness: 0.7, side: THREE.DoubleSide }));
-}
-
-export function wearGarment(target, item) {
+export function setViewerColors(target, colors) {
   const v = viewers.get(target);
   if (!v) return;
-  v.garment = item;
-  if (!v.characterHeight) return;
-  if (v.dress) {
-    v.dress.removeFromParent();
-    disposeModel(v.dress);
-  }
-
-  // Tailored to the base character, in fractions of her height. Width and
-  // depth are independent so the bust does not inherit the width of the arms.
-  const height = v.characterHeight;
-  const hem = 0.75 - item.length * 0.42;
-  const profile = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.127 + 0.055 * item.flare, hem, 0.089 + 0.026 * item.flare),
-    new THREE.Vector3(0.114 + 0.025 * item.flare, THREE.MathUtils.lerp(hem, 0.54, 0.55), 0.089),
-    new THREE.Vector3(0.113, 0.54, 0.087),
-    new THREE.Vector3(0.092, 0.60, 0.075),
-    new THREE.Vector3(0.083, 0.64, 0.073),
-    new THREE.Vector3(0.097, 0.70, 0.088),
-    new THREE.Vector3(0.100, 0.755, 0.082),
-  ]);
-
-  const geometry = new THREE.PlaneGeometry(1, 1, 96, 64);
-  const position = geometry.getAttribute('position');
-  const uv = geometry.getAttribute('uv');
-  const sections = profile.getPoints(64);
-  for (let i = 0; i < position.count; i++) {
-    const section = sections[Math.round(uv.getY(i) * 64)];
-    const angle = uv.getX(i) * Math.PI * 2;
-    const x = Math.sin(angle), z = Math.cos(angle);
-    const skirt = THREE.MathUtils.smoothstep(0.54 - section.y, 0, 0.54 - hem);
-    const pleat = (0.0045 * Math.cos(angle * 10) + 0.002 * Math.sin(angle * 17)) * skirt;
-    const neckline = Math.pow(THREE.MathUtils.smoothstep(section.y, 0.70, 0.755), 2)
-      * (0.013 * z * z + 0.006 * z);
-    position.setXYZ(i,
-      x * (section.x + pleat) * height,
-      (section.y - 0.5 - neckline + 0.002 * skirt * Math.cos(angle * 10)) * height,
-      z * (section.z + pleat) * height);
-  }
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.85, side: THREE.DoubleSide });
-  v.dress = new THREE.Mesh(geometry, material);
-  v.scene.add(v.dress);
+  v.colors = colors;
+  if (v.avatar) applyColors(v.avatar, colors);
 }
 
-export function twirlViewer(target, reducedMotion) {
-  const viewer = viewers.get(target);
-  if (!viewer?.model || !viewer.controls.enabled || viewer.twirl) return;
-  const { controls } = viewer;
-  controls.update();
-  viewer.twirl = { angle: controls.getAzimuthalAngle(), started: performance.now(), reducedMotion };
+export function setViewerFaceFocus(target, focused) {
+  const v = viewers.get(target);
+  if (!v || Boolean(v.faceFocus) === focused) return;
+  v.faceFocus = focused;
+  v.fit?.(true);
 }
 
-export function openViewer(item, target, { character = false, rotating = true } = {}) {
-  if (viewers.get(target)?.item === item) return;
-  disposeViewer(target);
-  const msg = h('div', { class: 'msg', role: 'status' }, item.model ? 'Loading model…' : '');
-  const el = h('div', { class: 'viewer' }, msg);
+function applyColors(avatar, { skin, eyes, hair }) {
+  avatar.traverse(object => {
+    if (!object.isMesh) return;
+    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+      if (/^Mara:(face2|body3|arm2|leg2)_/.test(material.name)) {
+        material.color.set(skin);
+      }
+      if (material.name.startsWith('Material_Hair_')) {
+        if (shortHairFlyaways.has(material.name)) {
+          object.visible = false;
+          continue;
+        }
+        if (!material.userData.hairTint) {
+          const tint = material.userData.hairTint = { value: new THREE.Color() };
+          const strength = material.userData.hairStrength = { value: 0 };
+          const shortHairCap = material.name === 'Material_Hair_276928';
+          // The short bob exports its strand ribbons as untextured meshes with root-to-tip UVs.
+          const shortHairStrands = !material.map;
+          // Depth-test overlapping hair cards and retain soft strand edges with MSAA.
+          material.side = THREE.DoubleSide;
+          material.transparent = false;
+          material.depthWrite = true;
+          material.blending = THREE.NoBlending;
+          material.alphaTest = shortHairCap ? 0.08 : shortHairStrands ? 0.12 : 0.22;
+          material.alphaToCoverage = true;
+          if (material.normalMap) material.normalScale.multiplyScalar(0.7);
+          material.onBeforeCompile = shader => {
+            shader.uniforms.hairTint = tint;
+            shader.uniforms.hairStrength = strength;
+            if (shortHairCap) {
+              // Lift the backing mesh slightly so it clears the posed scalp.
+              shader.vertexShader = shader.vertexShader.replace('#include <skinning_vertex>', `
+                #include <skinning_vertex>
+                transformed += normalize(objectNormal) * 0.003;
+              `);
+            }
+            if (shortHairStrands) {
+              shader.vertexShader = 'varying float atelierStrandTip;\n' +
+                shader.vertexShader.replace('#include <uv_vertex>', `
+                  #include <uv_vertex>
+                  atelierStrandTip = clamp(-uv.y, 0.0, 1.0);
+                `);
+              shader.fragmentShader = 'varying float atelierStrandTip;\n' + shader.fragmentShader;
+            }
+            shader.fragmentShader = 'uniform vec3 hairTint;\nuniform float hairStrength;\n' +
+              shader.fragmentShader.replace('#include <map_fragment>', `
+                #include <map_fragment>
+                float strandShade = 0.38;
+                #ifdef USE_MAP
+                  vec4 strand = texture2D(map, vMapUv);
+                  float strandLight = sqrt(dot(strand.rgb, vec3(0.2126, 0.7152, 0.0722)));
+                  strandShade = mix(0.24, 0.82, strandLight * smoothstep(0.18, 0.9, strand.a));
+                #endif
+                ${shortHairStrands ? 'strandShade = mix(0.54, 0.27, smoothstep(0.32, 1.0, atelierStrandTip));' : ''}
+                diffuseColor.rgb = mix(diffuseColor.rgb, hairTint * strandShade, hairStrength);
+              `).replace('#include <alphatest_fragment>', `
+                #ifdef USE_ALPHATEST
+                  ${shortHairStrands ? 'diffuseColor.a *= smoothstep(0.015, 0.14, atelierStrandTip);' : ''}
+                  float edgeWidth = clamp(fwidth(diffuseColor.a), 0.015, 0.15);
+                  diffuseColor.a = smoothstep(alphaTest - edgeWidth, alphaTest + edgeWidth, diffuseColor.a);
+                  if (diffuseColor.a <= 0.0) discard;
+                #endif
+              `);
+          };
+          material.customProgramCacheKey = () => shortHairCap ? 'atelier-short-hair-cap' : shortHairStrands ? 'atelier-short-hair-strands' : 'atelier-hair';
+          material.needsUpdate = true;
+        }
+        material.userData.hairTint.value.set(hair || '#ffffff');
+        material.userData.hairStrength.value = hair ? 1 : 0;
+      }
+      if (!/^Mara:eye2_/.test(material.name) || !material.map) continue;
+      if (!material.userData.iris) {
+        const iris = material.userData.iris = { value: new THREE.Color() };
+        const strength = material.userData.irisStrength = { value: 0 };
+        material.onBeforeCompile = shader => {
+          shader.uniforms.irisColor = iris;
+          shader.uniforms.irisStrength = strength;
+          shader.fragmentShader = 'uniform vec3 irisColor;\nuniform float irisStrength;\n' +
+            shader.fragmentShader.replace('#include <map_fragment>', `
+              #include <map_fragment>
+              float irisMask = 1.0 - smoothstep(0.18, 0.22, length(fract(vMapUv) - vec2(0.5)));
+              float irisLight = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+              vec3 tintedIris = irisColor * irisLight * 3.0;
+              diffuseColor.rgb = mix(diffuseColor.rgb, tintedIris, irisMask * irisStrength);
+            `);
+        };
+        material.needsUpdate = true;
+      }
+      material.userData.iris.value.set(eyes || '#ffffff');
+      material.userData.irisStrength.value = eyes ? 0.65 : 0;
+    }
+  });
+}
+
+export async function openViewer(item, target, { beforeShow } = {}) {
+  let v = viewers.get(target);
+  if (!v) {
+    v = createViewer(target);
+    viewers.set(target, v);
+  }
+  const request = v.request = Symbol();
+  const current = () => viewers.get(target) === v && request === v.request;
+  try {
+    const ready = await v.ready;
+    if (!current()) return false;
+    const { load, show } = ready;
+    const models = await Promise.all([item.avatar, item.model].map(load));
+    if (!current() || (beforeShow && !await beforeShow())) return false;
+    if (!current()) return false;
+    show(models, item);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function createViewer(target) {
+  const el = h('div', { class: 'viewer' });
   target.append(el);
-  const v = { el, item, rotating, raf: 0 };
-  viewers.set(target, v);
+  const v = { el, raf: 0, assets: new Map() };
   const active = () => viewers.get(target) === v;
 
-  Promise.all([import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js')]).then(async ([{ OrbitControls }, { GLTFLoader }]) => {
+  v.ready = Promise.all([import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js')]).then(async ([{ OrbitControls }, { GLTFLoader }]) => {
     if (!active()) return;
     const r = v.r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -97,72 +163,97 @@ export function openViewer(item, target, { character = false, rotating = true } 
     key.position.set(2, 3, 2);
     s.add(key);
     const cam = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
-    cam.position.set(character ? 0.48 : 0.18, character ? 0.12 : 0.04, 1);
+    cam.position.set(0.48, 0.12, 1);
     const controls = v.controls = new OrbitControls(cam, r.domElement);
     controls.enableDamping = true;
-    controls.autoRotate = v.rotating;
-    controls.autoRotateSpeed = 1.5;
-    if (character) {
-      controls.enablePan = false;
-      controls.enableZoom = false;
-      const elevation = Math.atan2(cam.position.y, Math.hypot(cam.position.x, cam.position.z));
-      controls.minPolarAngle = controls.maxPolarAngle = Math.PI / 2 - elevation;
-    }
+    controls.enablePan = false;
     let radius;
-    const fit = () => {
+    let face;
+    let fittedDistance;
+    const bodyDirection = cam.position.clone().normalize();
+    const fit = (resetDirection = false) => {
       if (!radius) return;
+      const focus = v.faceFocus ? face : null;
       const vertical = THREE.MathUtils.degToRad(cam.fov / 2);
       const halfAngle = Math.min(vertical, Math.atan(Math.tan(vertical) * cam.aspect));
-      const dist = radius * 1.05 / Math.sin(halfAngle);
-      if (!character) cam.position.set(0.18, 0.04, 1);
-      cam.position.setLength(dist);
-      cam.near = dist / 100; cam.far = dist * 10;
+      const frameRadius = focus?.radius ?? radius;
+      const defaultDistance = frameRadius * 1.05 / Math.sin(halfAngle);
+      const zoom = !resetDirection && fittedDistance
+        ? cam.position.distanceTo(controls.target) / fittedDistance : 1;
+      fittedDistance = defaultDistance;
+      controls.minDistance = frameRadius * 1.25;
+      controls.maxDistance = defaultDistance * 1.8;
+      const dist = THREE.MathUtils.clamp(defaultDistance * zoom, controls.minDistance, controls.maxDistance);
+      const direction = resetDirection
+        ? (focus?.direction ?? bodyDirection).clone()
+        : cam.position.clone().sub(controls.target).normalize();
+      if (focus) controls.target.copy(focus.center);
+      else controls.target.set(0, 0, 0);
+      const polar = Math.PI / 2 - Math.asin((focus?.direction ?? bodyDirection).y);
+      controls.minPolarAngle = controls.maxPolarAngle = polar;
+      cam.position.copy(controls.target).addScaledVector(direction, dist);
+      cam.near = controls.minDistance / 100;
+      cam.far = controls.maxDistance + radius * 2;
       cam.updateProjectionMatrix();
+      controls.update();
     };
-    const show = obj => {
-      const b = new THREE.Box3().setFromObject(obj);
-      if (character) v.characterHeight = b.max.y - b.min.y;
+    v.fit = fit;
+    const show = ([avatar, garment], { fitScale, fitOffsetY }) => {
+      const firstLook = !v.model;
+      v.model?.removeFromParent();
+      v.platform?.removeFromParent();
+      disposeModel(v.platform);
+      // Widen fitted garments around the shared origin while preserving their length.
+      if (fitScale) garment.scale.set(fitScale[0], 1, fitScale[1]);
+      if (fitOffsetY !== undefined) garment.position.y = fitOffsetY;
+      const obj = new THREE.Group().add(avatar, garment);
+      v.avatar = avatar;
+      applyColors(v.avatar, v.colors ?? { skin: '#ffffff', eyes: null, hair: null });
+      obj.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(obj, true);
+      const height = b.max.y - b.min.y;
       const sphere = b.getBoundingSphere(new THREE.Sphere());
-      obj.position.sub(sphere.center);
-      radius = sphere.radius;
-      if (character) {
-        const feet = b.min.y - sphere.center.y;
-        const baseRadius = v.characterHeight * 0.235;
-        const thickness = v.characterHeight * 0.024;
-        // Cylinder material groups are the side, top and bottom respectively.
-        const base = v.platform = new THREE.Mesh(
-          new THREE.CylinderGeometry(baseRadius, baseRadius * 0.96, thickness, 64),
-          [C.wood, C.woodLight, C.wood].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.68 })),
-        );
-        base.position.y = feet - thickness / 2;
-        s.add(base);
-        radius = Math.max(radius, Math.hypot(baseRadius, feet - thickness));
+      const head = v.avatar.getObjectByName('Head');
+      const leftEye = v.avatar.getObjectByName('Left_eye');
+      const rightEye = v.avatar.getObjectByName('Right_eye');
+      face = null;
+      if (head && leftEye && rightEye) {
+        const headCenter = head.getWorldPosition(new THREE.Vector3());
+        const eyes = leftEye.getWorldPosition(new THREE.Vector3())
+          .lerp(rightEye.getWorldPosition(new THREE.Vector3()), 0.5);
+        const direction = eyes.clone().sub(headCenter).setY(0).normalize();
+        const center = headCenter.lerp(eyes, 0.5).sub(sphere.center);
+        center.y -= height * 0.015;
+        face = { center, direction, radius: height * 0.125 };
       }
-      fit();
-      s.add(obj);
+      obj.position.sub(sphere.center);
+      const feet = b.min.y - sphere.center.y;
+      const baseRadius = height * 0.235;
+      const thickness = height * 0.024;
+      const base = v.platform = new THREE.Mesh(
+        new THREE.CylinderGeometry(baseRadius, baseRadius * 0.96, thickness, 64),
+        [0xc98e98, 0xf2cdd0, 0xbd808a].map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.68 })),
+      );
+      base.position.y = feet - thickness / 2;
+      radius = Math.max(sphere.radius, Math.hypot(baseRadius, feet - thickness));
       v.model = obj;
-      if (v.garment) wearGarment(target, v.garment);
+      s.add(obj, base);
+      fit(firstLook);
+      r.render(s, cam);
     };
-    if (item.model) {
-      const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
-      if (!active()) return;
-      dracoLoader ??= new DRACOLoader(new THREE.LoadingManager().setURLModifier(url => dracoFiles[url] ?? url));
-      new GLTFLoader().setDRACOLoader(dracoLoader).load(item.model,
-        gltf => {
-          if (!active()) { disposeModel(gltf.scene); return; }
-          show(gltf.scene);
-          msg.remove();
-        },
-        undefined,
-        () => {
-          if (!active()) return;
-          msg.textContent = 'Could not load the model.';
-          if (!character) show(placeholderDress(item));
-        });
-    } else {
-      show(placeholderDress(item));
-      msg.remove();
-    }
+    const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+    if (!active()) return;
+    dracoLoader ??= new DRACOLoader(new THREE.LoadingManager().setURLModifier(url => dracoFiles[url] ?? url));
+    const loader = new GLTFLoader().setDRACOLoader(dracoLoader);
+    const load = url => {
+      if (!v.assets.has(url)) {
+        v.assets.set(url, loader.loadAsync(url).then(({ scene }) => scene).catch(error => {
+          v.assets.delete(url);
+          throw error;
+        }));
+      }
+      return v.assets.get(url);
+    };
     v.ro = new ResizeObserver(() => {
       const w = el.clientWidth, hh = el.clientHeight;
       if (!w || !hh) return;
@@ -172,34 +263,22 @@ export function openViewer(item, target, { character = false, rotating = true } 
       fit();
     });
     v.ro.observe(el);
-    const tick = now => {
+    const tick = () => {
       v.raf = requestAnimationFrame(tick);
-      if (v.twirl) {
-        const { angle, started, reducedMotion } = v.twirl;
-        const progress = reducedMotion ? 1 : THREE.MathUtils.clamp((now - started) / 1400, 0, 1);
-        const turn = reducedMotion ? Math.PI / 2 : 2 * Math.PI;
-        const heading = angle + turn * THREE.MathUtils.smoothstep(progress, 0, 1);
-        const radius = Math.hypot(cam.position.x, cam.position.z);
-        cam.position.x = radius * Math.sin(heading);
-        cam.position.z = radius * Math.cos(heading);
-        controls.enabled = progress === 1;
-        controls.enableDamping = false;
-        controls.update();
-        controls.enableDamping = true;
-        if (progress === 1) v.twirl = null;
-      } else {
-        controls.update();
-      }
+      controls.update();
       r.render(s, cam);
     };
     v.raf = requestAnimationFrame(tick);
-  }).catch(() => { msg.textContent = 'Could not load the 3D viewer — check your connection.'; });
+    return { load, show };
+  });
+  return v;
 }
 
 function disposeModel(model) {
   model?.traverse(obj => {
     if (!obj.isMesh) return;
     obj.geometry.dispose();
+    if (obj.isSkinnedMesh) obj.skeleton.dispose();
     for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) {
       for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
       material.dispose();
@@ -215,8 +294,7 @@ export function disposeViewer(target) {
     cancelAnimationFrame(v.raf);
     v.ro?.disconnect();
     v.controls?.dispose();
-    disposeModel(v.model);
-    disposeModel(v.dress);
+    for (const asset of v.assets.values()) void asset.then(disposeModel, () => {});
     disposeModel(v.platform);
     v.r?.dispose();
     v.r?.forceContextLoss();
