@@ -1,6 +1,7 @@
 # Portfolio Studio
 
-An English portfolio and résumé at `/` and a walk-through 3D fashion atelier at `/studio/`, built with Vite. Live at https://hasti-hasani.github.io/portfolio-room/
+- [Visit Hasti’s portfolio and résumé](https://hasti-hasani.github.io/portfolio-room/?nosw=home)
+- [Open the 3D fashion studio directly](https://hasti-hasani.github.io/portfolio-room/studio/)
 
 ## Commands
 
