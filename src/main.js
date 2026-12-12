@@ -36,7 +36,7 @@ import { initQuality } from './systems/quality.js';
 import { initPicking } from './systems/picking.js';
 import { startLoop } from './systems/loop.js';
 import { mark } from './systems/stats.js';
-import { closePanel } from './ui/panels.js';
+import { openPanel, closePanel } from './ui/panels.js';
 import { openSimple } from './ui/simple.js';
 
 document.title = P.owner && P.owner !== 'Your Name' ? `${P.owner} — Studio` : 'My Studio';
@@ -69,7 +69,8 @@ buildCertificates();
 buildBookshelf();
 buildRack();
 buildWhiteboard();
-makeInteractive(door, 'exit', 'Exit', [0.8, 2.32, 2.45], [0.8, 1.15, 0.8, 1.25, 2.5]);   // door → back to the personal site
+const exit = makeInteractive(door, 'exit', 'Exit', [0.8, 2.26, 2.45], [0.8, 1.15, 0.8, 1.25, 2.5]);
+exit.action = () => openPanel('exit');
 buildSpeaker();
 speakerIt.action = toggleMusic;   // the speaker plays in place, no walking
 buildLounge();
@@ -134,7 +135,7 @@ function ready() {
 function registerOffline() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
   const loaded = () => performance.getEntriesByType('resource').map(r => r.name).filter(u => /\/(static|assets)\//.test(u));
-  navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
+  navigator.serviceWorker.register('../sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
     reg.active?.postMessage({ cache: loaded() });
     setTimeout(() => reg.active?.postMessage({ cache: loaded() }), 20000);
   }).catch(() => {});
@@ -149,3 +150,4 @@ if (HQ) {
   };
   manager.onLoad = ready;
 } else ready();
+

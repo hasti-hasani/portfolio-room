@@ -2,15 +2,14 @@
 // Your room's content. Edit this file only — no other code needed.
 //
 // - Leave a field as "" if you don't have it yet.
-// - Images and 3D models: put the files in the "public/assets" folder and
-//   write their path without "public/", e.g. "assets/dress-1.glb" or "assets/cert-1.jpg".
+// - Images and 3D models: put the files in "public/studio/assets" and
+//   write their paths relative to the studio page, e.g. "assets/dress-1.glb".
 // - CLO3D: File > Export > glTF (.glb). Keep each file under ~15 MB.
 // ------------------------------------------------------------
 
 export default {
-  owner: "Your Name",
+  owner: "Hasti Hasani",
   tagline: "Fashion designer · HCI & AI",
-  homeUrl: "#", // the door leads back here (your personal site)
 
   // The computer on the desk
   projects: [

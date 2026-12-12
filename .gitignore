@@ -4,3 +4,6 @@ _source/
 .vercel/
 .DS_Store
 Thumbs.db
+
+.review/
+/review/

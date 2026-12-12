@@ -15,7 +15,9 @@ export function openSimple(canReturn = true) {
   $('#simple-inner').replaceChildren(
     h('div', { class: 'simple-top' },
       h('div', {}, h('h1', {}, P.owner || 'Portfolio'), P.tagline ? h('p', {}, P.tagline) : null),
-      canReturn ? h('button', { class: 'btn ghost', onclick: closeSimple }, 'Back to the studio') : null),
+      canReturn
+        ? h('button', { class: 'btn ghost', onclick: closeSimple }, 'Back to the studio')
+        : h('a', { class: 'btn ghost', href: '../#About' }, 'Return to portfolio')),
     ...sections);
   $('#simple').classList.remove('hidden');
   $('#simple').scrollTop = 0;

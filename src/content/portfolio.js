@@ -1,0 +1,26 @@
+export const portfolio = {
+  "personal": {
+    "name": "Hasti Hasani",
+    "title": "Creative Designer and Developer",
+    "introduction": "Hi, I’m Hasti. When I have an idea, I usually find myself asking two questions: how would it work, and how could I build it? That curiosity is what draws me to design, mathematics, and engineering.",
+    "cv": null,
+    "github": "https://github.com/hasti-hasani",
+    "email": "hasanihasti862@gmail.com",
+    "whatsapp": "+989928325545"
+  },
+  "education": [
+    {
+      "degree": "Master’s",
+      "field": "Software Engineering",
+      "university": "University of Guilan",
+      "status": "In progress"
+    },
+    {
+      "degree": "Bachelor’s",
+      "field": "Fashion Design",
+      "university": "National University of Skill (دانشگاه ملی مهارت)"
+    }
+  ],
+  "projects": [],
+  "research": []
+};

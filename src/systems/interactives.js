@@ -22,6 +22,7 @@ export function makeInteractive(group, key, label, anchor, view, { hotspot = tru
   if (!hotspot) return it;
   it.el = document.createElement('button');
   it.el.className = 'hotspot';
+  it.el.inert = true;
   it.el.innerHTML = '<span class="dot"></span>';
   it.el.append(label);
   it.el.addEventListener('click', () => select(it));
@@ -37,15 +38,16 @@ export function updateHotspots() {
   for (const it of interactives) {
     if (!it.el) continue;
     tmp.copy(it.anchor).project(camera);
-    const off = hidden || tmp.z > 1 || Math.abs(tmp.x) > 1.05 || Math.abs(tmp.y) > 1.05;
+    const off = hidden || tmp.z < -1 || tmp.z > 1 || Math.abs(tmp.x) > 1.05 || Math.abs(tmp.y) > 1.05;
     // only touch the page when something changed: style writes every frame make the browser redo its layout work
     if (it.off !== off) {
       it.off = off;
       it.el.style.opacity = off ? 0 : 1;
-      it.el.style.pointerEvents = off ? 'none' : 'auto';
+      it.el.inert = off;
     }
     if (off) continue;
     const tf = `translate(${Math.round((tmp.x + 1) / 2 * innerWidth)}px, ${Math.round((1 - tmp.y) / 2 * innerHeight)}px) translate(-50%, -50%)`;
     if (it.tf !== tf) { it.tf = tf; it.el.style.transform = tf; }
   }
 }
+

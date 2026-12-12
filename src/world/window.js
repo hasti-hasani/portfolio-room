@@ -22,7 +22,7 @@ export function buildWindow() {
   const sceneryZ = -Z - T / 2 - 0.1 - sceneryRadius;
   const loader = new THREE.TextureLoader();
   function sceneryMaterial(time) {
-    const map = loader.load(import.meta.env.BASE_URL + 'assets/textures/window-' + time + '.jpg');
+    const map = loader.load('assets/textures/window-' + time + '.jpg');
     map.colorSpace = THREE.SRGBColorSpace;
     // Extend the landscape for oblique views while keeping the main image framed head-on.
     map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;

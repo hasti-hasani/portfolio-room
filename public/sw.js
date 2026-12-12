@@ -4,11 +4,11 @@
 //   assets/ (photos, …)    the cached copy at once, refreshed in the background for the next visit (names don't change)
 //   music                  left to the network: audio streams in ranges, which a cache can't answer
 // Registered from main.js in production builds only. To retire it, replace this file with one that unregisters itself.
-const CACHE = 'studio-v1';
+const CACHE = 'studio-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+  await caches.delete('studio-v1');
   await self.clients.claim();
 })()));
 
@@ -36,11 +36,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range') || url.search.includes('nosw')) return;
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length);
 
-  if (req.mode === 'navigate') {
+  if (req.mode === 'navigate' && (path === 'studio/' || path === 'studio/index.html')) {
     e.respondWith(fetch(req).then(res => put(req, res)).catch(async () => (await caches.match(req, { ignoreSearch: true })) || Response.error()));
   } else if (path.startsWith('static/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => put(req, res))));
-  } else if (path.startsWith('assets/') && !path.startsWith('assets/music/')) {
+  } else if (path.startsWith('studio/assets/') && !path.startsWith('studio/assets/music/')) {
     e.respondWith(caches.match(req).then(hit => {
       const fresh = fetch(req).then(res => put(req, res));
       if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }

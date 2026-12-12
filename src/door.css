@@ -1,0 +1,48 @@
+.door {
+  display: block;
+  width: 1em;
+  aspect-ratio: 1 / 1.86;
+  padding: .047em .047em 0;
+  box-sizing: border-box;
+  background: #e6ecdb;
+  border: .012em solid #738569;
+  border-bottom: 0;
+  box-shadow: .043em .028em 0 #54644d26;
+  perspective: 3em;
+}
+
+.door-leaf {
+  position: relative;
+  display: grid;
+  height: 100%;
+  box-sizing: border-box;
+  grid-template-rows: 1fr 1.15fr;
+  gap: .11em;
+  padding: .13em .087em;
+  border: .016em solid #697b60;
+  background: #b7cbb0;
+  box-shadow: inset .022em 0 #dce5d2, inset -.025em 0 #8ba47f;
+  transform-origin: left center;
+}
+
+.door-leaf::before,
+.door-leaf::after {
+  content: "";
+  border: .017em solid #849b79;
+  background: linear-gradient(140deg, #dbe5d2, #c8d8bd);
+  box-shadow: inset .019em .022em #6b816638, .015em .015em #eaf0e3;
+}
+
+.door-leaf::after {
+  background:
+    radial-gradient(circle at 87% 14%, #f5d995 0 19%, #a4783a 75%) right -1px top .008em / .096em .096em no-repeat,
+    linear-gradient(140deg, #dbe5d2, #c8d8bd);
+}
+
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .door-leaf { transition: transform 230ms ease; }
+  a:is(:hover, :focus-visible) .door-leaf { transform: rotateY(-16deg); }
+}
+

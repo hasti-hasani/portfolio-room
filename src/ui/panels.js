@@ -22,6 +22,14 @@ function card(item, { image = true, linkText = 'Open' } = {}) {
 }
 
 export const PANELS = {
+  exit: {
+    title: 'Leave the studio?',
+    render: el => el.append(
+      h('p', { style: 'line-height:1.6; margin-top:0' }, 'The door leads back to my main site. Thanks for visiting!'),
+      h('div', { class: 'actions' },
+        h('a', { class: 'btn', href: '../#About' }, 'Back to my site'),
+        h('button', { class: 'btn ghost', onclick: closePanel }, 'Stay a little longer'))),
+  },
   projects: { title: 'Projects', render: el => (P.projects || []).forEach(p => el.append(card(p, { linkText: 'View case study' }))) },
   articles: { title: 'Articles', render: el => (P.articles || []).forEach(a => el.append(card(a, { image: false, linkText: 'Read' }))) },
   certificates: { title: 'Certificates', render: el => el.append(h('div', { class: 'grid' }, (P.certificates || []).map(c => card(c)))) },
@@ -179,14 +187,6 @@ export const PANELS = {
       a.meta ? h('p', { class: 'art-meta' }, a.meta) : null,
       h('p', { class: 'art-text' }, a.text || '')),
   }])),
-  exit: {
-    title: 'Leave the studio?',
-    render: el => el.append(
-      h('p', { style: 'line-height:1.6; margin-top:0' }, 'The door leads back to my main site. Thanks for visiting!'),
-      h('div', { class: 'actions' },
-        h('a', { class: 'btn', href: P.homeUrl || '#' }, 'Back to my site'),
-        h('button', { class: 'btn ghost', onclick: () => closePanel() }, 'Stay a little longer'))),
-  },
 };
 
 export function openPanel(key) {

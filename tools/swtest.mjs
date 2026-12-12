@@ -28,13 +28,13 @@ await send('Network.clearBrowserCache');
 async function go(name) {
   visit = { responses: 0, fromSW: 0, hdr: [], console: [] };
   const t0 = Date.now();
-  await send('Page.navigate', { url: `${origin}/` });
+  await send('Page.navigate', { url: `${origin}/studio/` });
   await wait(300);
   while (Date.now() - t0 < 90000 && !(await evalJs(`!!document.querySelector('#enter') && !document.querySelector('#enter').disabled`))) await wait(200);
   const ready = ((Date.now() - t0) / 1000).toFixed(1);
   await wait(25000);   // let the worker register and cache, and the late files arrive
   const sw = await evalJs(`navigator.serviceWorker.getRegistration().then(r => r ? (r.active ? 'active' : 'installing') + (navigator.serviceWorker.controller ? ', controls page' : ', not controlling yet') : 'none')`);
-  const cached = await evalJs(`caches.open('studio-v1').then(c => c.keys()).then(k => k.length + ' files: ' + k.map(r => r.url.split('/').slice(-2).join('/')).slice(0, 40).join(' '))`);
+  const cached = await evalJs(`caches.open('studio-v2').then(c => c.keys()).then(k => k.length + ' files: ' + k.map(r => r.url.split('/').slice(-2).join('/')).slice(0, 40).join(' '))`);
   console.log(`--- ${name}: ready after ${ready} s; ${visit.responses} responses, ${visit.fromSW} from the service worker\n  hdr: ${visit.hdr.join(' | ')}\n  worker: ${sw}\n  cache: ${cached}\n  ${visit.console.length ? visit.console.join('\n  ') : 'no console errors or warnings'}`);
 }
 await go('first visit');
