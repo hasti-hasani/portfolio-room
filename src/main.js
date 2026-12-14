@@ -124,6 +124,11 @@ function ready() {
     enter.disabled = false; enter.textContent = 'Step inside';
     mark('shaders');
     frame.hold = false; invalidate();   // first frame: the room appears behind the card
+    if (import.meta.env.DEV && location.hash === '#wardrobe') {
+      $('#intro').classList.add('hidden');
+      state.mode = 'play';
+      openPanel('garments');
+    }
     // then, without holding up the visitor, the shaders for the other mood (see systems/mood.js)
     (window.requestIdleCallback || setTimeout)(() => warmMoods(camera));
     registerOffline();

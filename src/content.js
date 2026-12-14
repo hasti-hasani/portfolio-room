@@ -105,14 +105,9 @@ export default {
     ],
   },
 
-  // The CLO exports share the same pose, scale, and origin.
-  wardrobeAvatars: [
-    { hair: "Double bun", hairStyle: "bun", avatar: "assets/models/pos/pose-1-2beanhair.glb" },
-    { hair: "Short hair", hairStyle: "short", avatar: "assets/models/pos/pose-1-shorthair.glb" },
-    { hair: "Base avatar", hairStyle: "base", avatar: "assets/models/pos/pose-1.glb" },
-  ],
+  // Each model contains the complete dressed avatar.
   garments: [
-    { title: "Sleep dress", model: "assets/models/pos/sleep-dress.glb", image: "assets/garments/sleep-dress.webp", color: "#e8b9b5" },
+    { title: "Sleep dress", model: "assets/models/pos/sleep-look.glb", image: "assets/garments/sleep-dress.webp", color: "#e8b9b5" },
   ],
 
   // Shown only when someone clicks a painting, or the little label on the corner of the rug

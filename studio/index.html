@@ -6,10 +6,8 @@
 <meta name="description" content="A walk-through 3D studio: projects, articles, certificates and garments.">
 <title>Hasti Hasani — Studio</title>
 <link rel="stylesheet" href="/src/styles.css">
-<!-- The lighting picture (HDRI) is the largest file "Step inside" waits for: start it with three.js, not after it.
-     Same size choice as src/world/lights.js (phones: 256). as=fetch + crossorigin: it is fetched, not shown as an image. -->
-<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/hdri/lythwood_room_512.hdr" media="(pointer: fine), (pointer: none)">
-<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/hdri/lythwood_room_256.hdr" media="(pointer: coarse)">
+<!-- Start the shared lighting map while the studio code loads. -->
+<link rel="preload" as="fetch" crossorigin="anonymous" href="assets/hdri/lythwood_room_256.hdr">
 </head>
 <body>
 <div id="scene"></div>

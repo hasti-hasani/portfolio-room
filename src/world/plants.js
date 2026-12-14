@@ -104,7 +104,7 @@ export function buildPlants() {
 
     // one blade: a strip that is narrow at the base, widest a third of the way up and pointed at the tip,
     // cupped across its width; vertex colours make the edges yellow and the middle dark green
-    const ROWS = 10, COLS = [-1, -0.75, 0, 0.75, 1];
+    const ROWS = 6, COLS = [-1, -0.75, 0, 0.75, 1];
     const pos = [], col = [], idx = [];
     const edge = new THREE.Color(0xd9d08c), mid = new THREE.Color(0x5d8a58);
     for (let j = 0; j <= ROWS; j++) {
@@ -177,7 +177,7 @@ export function buildPlants() {
     shape.moveTo(0, 0);
     shape.bezierCurveTo(0.65, 0.12, 0.5, 0.75, 0, 1);
     shape.bezierCurveTo(-0.5, 0.75, -0.65, 0.12, 0, 0);
-    const leafGeo = new THREE.ShapeGeometry(shape, 6);
+    const leafGeo = new THREE.ShapeGeometry(shape, 4);
     const lp = leafGeo.attributes.position;
     for (let i = 0; i < lp.count; i++) lp.setZ(i, 0.25 * lp.getX(i) ** 2);
     leafGeo.computeVertexNormals();
@@ -214,7 +214,7 @@ export function buildPlants() {
         new THREE.Vector3(out.x * 0.2 + side.x * wob, RIM - len * 0.55, out.z * 0.2 + side.z * wob),
         new THREE.Vector3(out.x * 0.19 - side.x * wob, RIM - len, out.z * 0.19 - side.z * wob),
       ]);
-      const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0025, 4), stemMat);
+      const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.0025, 4), stemMat);
       hang.add(stem);
       const n = Math.round(len / 0.045);
       for (let k = 1; k <= n; k++) {

@@ -31,7 +31,7 @@ export function buildDesk() {
     for (let k = 0; k < 5; k++) {
       const a = k * Math.PI * 2 / 5, ex = Math.cos(a) * 0.3, ez = Math.sin(a) * 0.3;
       rod3([0, 0.1, 0], [ex, 0.075, ez], 0.018, alu, deskChair);
-      const castor = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.024, 16), darkMat);
+      const castor = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.024, 12), darkMat);
       castor.rotation.set(Math.PI / 2, -a, 0, 'YXZ');   // axle across the spoke
       castor.position.set(ex, 0.03, ez);
       castor.castShadow = true;
@@ -65,14 +65,14 @@ export function buildDesk() {
         const t = i / 64 * 4, s = t % 1 * 2 - 1;
         pts.push(fn(...[[s, -1], [1, s], [-s, 1], [-1, -s]][Math.floor(t)]));
       }
-      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 128, r, 8, true), frameMat);
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, r, 6, true), frameMat);
       m.castShadow = true;
       deskChair.add(m);
     };
-    panel(backPoint, 20, meshMat);
+    panel(backPoint, 14, meshMat);
     edge(backPoint, 0.013);
     // lumbar pad across the lower back
-    panel((u, v) => backPoint(u * 0.8, -0.45 + v * 0.12).add(new THREE.Vector3(0, 0, -0.012)), 12, frameMat);
+    panel((u, v) => backPoint(u * 0.8, -0.45 + v * 0.12).add(new THREE.Vector3(0, 0, -0.012)), 6, frameMat);
     // headrest above the back
     const headPoint = (u, v) => {
       const y = B0 + BH + 0.08 + (v + 1) / 2 * 0.13;

@@ -17,7 +17,7 @@ export function buildLounge() {
       return [w / 2 * c * k, d / 2 * s * k];
     };
     // start from a subdivided cube rounded into a sphere: unlike a UV sphere it has no pole to pinch in the middle
-    let geo = new THREE.BoxGeometry(2, 2, 2, 28, 28, 28);
+    let geo = new THREE.BoxGeometry(2, 2, 2, 12, 12, 12);
     geo.deleteAttribute('normal');
     geo.deleteAttribute('uv');
     geo = mergeVertices(geo);
@@ -35,8 +35,8 @@ export function buildLounge() {
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.computeVertexNormals();
     const pts = [];
-    for (let i = 0; i < 120; i++) { const [ox, oz] = outline(i / 120 * Math.PI * 2); pts.push(new THREE.Vector3(ox, 0, oz)); }
-    const piping = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 200, 0.006, 6, true);
+    for (let i = 0; i < 48; i++) { const [ox, oz] = outline(i / 48 * Math.PI * 2); pts.push(new THREE.Vector3(ox, 0, oz)); }
+    const piping = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.006, 5, true);
     const g = new THREE.Group();
     for (const m of [new THREE.Mesh(geo, material), new THREE.Mesh(piping, material)]) { m.castShadow = m.receiveShadow = true; g.add(m); }
     g.position.set(x, y, z);
@@ -75,7 +75,7 @@ export function buildLounge() {
     shape.lineTo(rw, rl - rr); shape.quadraticCurveTo(rw, rl, rw - rr, rl);
     shape.lineTo(-rw + rr, rl); shape.quadraticCurveTo(-rw, rl, -rw, rl - rr);
     shape.lineTo(-rw, -rl + rr); shape.quadraticCurveTo(-rw, -rl, -rw + rr, -rl);
-    const glassTop = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 12 }),
+    const glassTop = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.01, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 8 }),
       // plain standard material: a clearcoat layer is invisible on glass this faint and costs a second lighting pass
       new THREE.MeshStandardMaterial({ color: 0xe4f2ef, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
     glassTop.rotation.x = -Math.PI / 2;   // the shape's y becomes −z, its depth rises up
@@ -89,7 +89,7 @@ export function buildLounge() {
     part(scene, mat(col, { roughness: 0.6 }), CT.x - 0.15, CT.x + 0.13, 0.13 + i * 0.008, 0.138 + i * 0.008, CT.z - 0.32, CT.z - 0.1, 0.002).rotation.y = ry);
   const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.09, 24, 1, true), mat(C.white, { roughness: 0.35, side: THREE.DoubleSide }));
   mug.position.set(CT.x + 0.05, CT.h + 0.048, CT.z - 0.3);
-  const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 8, 16, Math.PI), mug.material);
+  const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 6, 12, Math.PI), mug.material);
   mugHandle.rotation.set(0, -Math.PI / 2, -Math.PI / 2);
   mugHandle.position.set(mug.position.x, mug.position.y, mug.position.z + 0.04);
   const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.037, 24), mat(0x5a3a28, { roughness: 0.3 }));
@@ -127,7 +127,7 @@ export function buildLounge() {
   flBase.position.set(FL.x, 0.0125, FL.z);
   const flStem = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.42, 10), brass());
   flStem.position.set(FL.x, 0.72, FL.z);
-  floorShade = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.21, 0.28, 40, 1, true),
+  floorShade = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.21, 0.28, 28, 1, true),
     mat(C.cream, { ...LINEN, side: THREE.DoubleSide, emissive: 0xffc890, emissiveIntensity: 0 }));
   floorShade.position.set(FL.x, 1.5, FL.z);
   [flBase, flStem, floorShade].forEach(m => { m.castShadow = m.receiveShadow = true; scene.add(m); });

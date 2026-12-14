@@ -43,7 +43,7 @@ export function tex(path, repeat, color = false, onLate) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (repeat) t.repeat.set(...repeat);
   if (color) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = ANISO;
+  t.anisotropy = color ? ANISO : 2;
   if (e.done) { t.needsUpdate = true; onLate?.(t); }
   else { e.users.push(t); if (onLate) e.then.push(() => onLate(t)); }
   return t;
@@ -54,8 +54,10 @@ export function tex(path, repeat, color = false, onLate) {
 // and saves every pixel of that surface a texture read (and the graphics card a few megabytes).
 export function pbr(id, repeat, maps = 'dnr', normalScale = 1, roughness = 1) {
   const p = `textures/${id}/${id}_`, o = { roughness: maps.includes('r') ? 1 : roughness };
+  // Share the original linen weave with the carpet and paintings.
+  const detail = id === 'rough_linen' ? RES : '512';
   if (maps.includes('d')) o.map = tex(`${p}diff_${RES}.webp`, repeat, true);
-  if (maps.includes('n')) { o.normalMap = tex(`${p}nor_gl_${RES}.webp`, repeat); o.normalScale = new THREE.Vector2(normalScale, normalScale); }
-  if (maps.includes('r')) o.roughnessMap = tex(`${p}rough_${RES}.webp`, repeat);
+  if (maps.includes('n')) { o.normalMap = tex(`${p}nor_gl_${detail}.webp`, repeat); o.normalScale = new THREE.Vector2(normalScale, normalScale); }
+  if (maps.includes('r')) o.roughnessMap = tex(`${p}rough_${detail}.webp`, repeat);
   return o;
 }

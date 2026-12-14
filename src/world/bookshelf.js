@@ -70,7 +70,7 @@ export function buildBookshelf() {
   });
 
   // All spines are painted into one texture atlas: pack the rectangles, then point each spine face at its own
-  const ATLAS = isTouch ? 1024 : 2048;   // 16 MB of graphics memory on desktop, 4 MB on phones
+  const ATLAS = isTouch ? 1024 : 1536;   // 9 MiB on desktop before mipmaps, 4 MiB on phones
   const spineSize = (b, k) => [Math.ceil((b.flat ? b.h : b.t) * k), Math.ceil((b.flat ? b.t : b.h) * k)];
   function packSpines(k) {
     let x = 0, y = 0, rowH = 0;

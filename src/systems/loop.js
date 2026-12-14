@@ -1,5 +1,4 @@
-// The main loop. Render on demand: a frame is drawn only when the camera moved or something on screen is changing
-// (plus one a second as a safety net), so a visitor who stands still and looks costs almost nothing — phones stay cool.
+// Render on demand, with a lower update rate for ambient motion at rest.
 // Nothing is drawn at all while nobody can see the studio: a background tab, or — embedded in another page —
 // scrolled out of view. The loop stops completely and starts again when it comes back.
 import * as THREE from 'three';
@@ -21,14 +20,17 @@ import { statsOn, trackStats } from './stats.js';
 const clock = new THREE.Clock();
 const lastCam = new THREE.Matrix4(), lastProj = new THREE.Matrix4();
 
-function needsRender(raw) {
-  const moved = !lastCam.equals(camera.matrixWorld) || !lastProj.equals(camera.projectionMatrix);
+let ambientTime = 0;
+let covered = false;
+let refreshBackground = true;
+
+function needsRender(moved, ambientStep) {
   const busy = state.mode === 'intro' || moodChanging() || rackMoving()
     || marker.material.opacity > 0 || frame.marker > 0   // incl. the frame the marker fades out
-    || catWantsFrame();                                  // the cat is in view
+    || (ambientStep && catWantsFrame());
   frame.marker = marker.material.opacity;
-  if (!(moved || busy || frame.dirty || (frame.idle += raw) > 1)) return false;
-  frame.dirty = false; frame.idle = 0;
+  if (!(moved || busy || frame.dirty)) return false;
+  frame.dirty = false;
   lastCam.copy(camera.matrixWorld); lastProj.copy(camera.projectionMatrix);
   return true;
 }
@@ -40,22 +42,41 @@ function loop() {
   const raw = clock.getDelta(), dt = Math.min(raw, 0.1);
   const t0 = performance.now(), shadowRedraw = shadows.dirty;
 
+  // Keep audio fades running even while the studio canvas is covered.
+  updateMusic(dt, clock.elapsedTime);
+  const hiddenRoom = state.panel === 'garments' || state.simple;
+  if (covered !== hiddenRoom) {
+    covered = hiddenRoom;
+    updateHotspots();
+    invalidate();
+  }
+  if (covered && !refreshBackground) return;
+  if (frame.hold) return;
+
   updatePlayer(dt);
   camera.updateMatrixWorld();
   updateMood(dt);
-  if (state.mode === 'play') updateFloatingLights(dt);
-  updateLeaves(dt);
-  updateMusic(dt, clock.elapsedTime);
+  const moved = !lastCam.equals(camera.matrixWorld) || !lastProj.equals(camera.projectionMatrix);
+  ambientTime += dt;
+  const ambientStep = moved || ambientTime >= 1 / 24;
+  if (ambientStep) {
+    const step = Math.min(ambientTime, 0.1);
+    ambientTime = 0;
+    if (state.mode === 'play') updateFloatingLights(step);
+    updateLeaves(step);
+    updateCat(step);
+  }
   updateRack(dt);
-  updateCat(dt);
   updateHover();
   updateHotspots();
 
-  const drawn = !frame.hold && needsRender(raw);
-  checkPerf(raw, drawn);
+  const drawn = needsRender(moved, ambientStep);
+  // Intentional idle pacing is not evidence that the GPU needs lower resolution.
+  checkPerf(raw, drawn && moved && !covered);
   if (drawn) {
     if (shadows.dirty) { shadows.dirty = false; renderer.shadowMap.needsUpdate = true; }
     renderer.render(scene, camera);
+    refreshBackground = false;
   }
   if (statsOn) trackStats(raw, drawn, performance.now() - t0, drawn && shadowRedraw);
 }
@@ -74,6 +95,7 @@ export function startLoop() {
   document.addEventListener('visibilitychange', resume);
   new IntersectionObserver(([e]) => { view.onScreen = e.isIntersecting; resume(); }).observe(canvas);
   addEventListener('resize', () => {
+    refreshBackground = true;
     updateRoomProjection();
     renderer.setSize(innerWidth, innerHeight);
     invalidate();

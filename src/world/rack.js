@@ -53,7 +53,7 @@ export function buildRack() {
   // A garment hanging from its shoulders: a soft, flattened tube, pinched to a seam where the hanger holds it,
   // with sloping shoulders, folds that deepen toward the hem and a slightly uneven hem. `widths` is [t, half-width] down its length.
   function hangingGarment(len, widths, depth, ph) {
-    const geo = new THREE.CylinderGeometry(1, 1, len, 40, 30, true);
+    const geo = new THREE.CylinderGeometry(1, 1, len, 32, 14, true);
     geo.translate(0, -len / 2, 0);   // top edge at y = 0
     const width = t => {
       for (let i = 1; i < widths.length; i++) if (t <= widths[i][0]) {
@@ -95,7 +95,7 @@ export function buildRack() {
     hg.position.set(RX + (rnd() - 0.5) * 0.03, RAIL_Y, RZ0 + 0.13 + i * (RZ1 - RZ0 - 0.26) / (GARMENTS.length - 1));
     hg.rotation.y = (rnd() - 0.5) * 0.14;
     rack.add(hg);
-    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 6, 20, Math.PI + 0.5), rackBrass);
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 5, 14, Math.PI + 0.5), rackBrass);
     hook.rotation.z = -0.5;
     rod3([-0.02, -0.09, 0], [-0.02, 0, 0], 0.003, rackBrass, hg);
     hg.add(hook);

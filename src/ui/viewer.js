@@ -13,13 +13,15 @@ const dracoFiles = {
   'draco_decoder.wasm': dracoWasm,
   'draco_wasm_wrapper.js': dracoWrapper,
 };
-const shortHairFlyaways = new Set(['Material_Hair_276921', 'Material_Hair_276936']);
 
 export function setViewerColors(target, colors) {
   const v = viewers.get(target);
   if (!v) return;
   v.colors = colors;
-  if (v.avatar) applyColors(v.avatar, colors);
+  if (v.avatar) {
+    applyColors(v.avatar, colors);
+    v.redraw();
+  }
 }
 
 export function setViewerFaceFocus(target, focused) {
@@ -36,68 +38,23 @@ function applyColors(avatar, { skin, eyes, hair }) {
       if (/^Mara:(face2|body3|arm2|leg2)_/.test(material.name)) {
         material.color.set(skin);
       }
-      if (material.name.startsWith('Material_Hair_')) {
-        if (shortHairFlyaways.has(material.name)) {
-          object.visible = false;
-          continue;
-        }
+      if (/^(?:Material_)?Hair(?:_|$)/i.test(material.name)) {
+        // Keep the sampled strand shading and transparency. Only the tint changes.
         if (!material.userData.hairTint) {
-          const tint = material.userData.hairTint = { value: new THREE.Color() };
-          const strength = material.userData.hairStrength = { value: 0 };
-          const shortHairCap = material.name === 'Material_Hair_276928';
-          // The short bob exports its strand ribbons as untextured meshes with root-to-tip UVs.
-          const shortHairStrands = !material.map;
-          // Depth-test overlapping hair cards and retain soft strand edges with MSAA.
-          material.side = THREE.DoubleSide;
-          material.transparent = false;
-          material.depthWrite = true;
-          material.blending = THREE.NoBlending;
-          material.alphaTest = shortHairCap ? 0.08 : shortHairStrands ? 0.12 : 0.22;
-          material.alphaToCoverage = true;
-          if (material.normalMap) material.normalScale.multiplyScalar(0.7);
+          const tint = material.userData.hairTint = { value: new THREE.Vector4() };
           material.onBeforeCompile = shader => {
             shader.uniforms.hairTint = tint;
-            shader.uniforms.hairStrength = strength;
-            if (shortHairCap) {
-              // Lift the backing mesh slightly so it clears the posed scalp.
-              shader.vertexShader = shader.vertexShader.replace('#include <skinning_vertex>', `
-                #include <skinning_vertex>
-                transformed += normalize(objectNormal) * 0.003;
-              `);
-            }
-            if (shortHairStrands) {
-              shader.vertexShader = 'varying float atelierStrandTip;\n' +
-                shader.vertexShader.replace('#include <uv_vertex>', `
-                  #include <uv_vertex>
-                  atelierStrandTip = clamp(-uv.y, 0.0, 1.0);
-                `);
-              shader.fragmentShader = 'varying float atelierStrandTip;\n' + shader.fragmentShader;
-            }
-            shader.fragmentShader = 'uniform vec3 hairTint;\nuniform float hairStrength;\n' +
+            shader.fragmentShader = 'uniform vec4 hairTint;\n' +
               shader.fragmentShader.replace('#include <map_fragment>', `
                 #include <map_fragment>
-                float strandShade = 0.38;
-                #ifdef USE_MAP
-                  vec4 strand = texture2D(map, vMapUv);
-                  float strandLight = sqrt(dot(strand.rgb, vec3(0.2126, 0.7152, 0.0722)));
-                  strandShade = mix(0.24, 0.82, strandLight * smoothstep(0.18, 0.9, strand.a));
-                #endif
-                ${shortHairStrands ? 'strandShade = mix(0.54, 0.27, smoothstep(0.32, 1.0, atelierStrandTip));' : ''}
-                diffuseColor.rgb = mix(diffuseColor.rgb, hairTint * strandShade, hairStrength);
-              `).replace('#include <alphatest_fragment>', `
-                #ifdef USE_ALPHATEST
-                  ${shortHairStrands ? 'diffuseColor.a *= smoothstep(0.015, 0.14, atelierStrandTip);' : ''}
-                  float edgeWidth = clamp(fwidth(diffuseColor.a), 0.015, 0.15);
-                  diffuseColor.a = smoothstep(alphaTest - edgeWidth, alphaTest + edgeWidth, diffuseColor.a);
-                  if (diffuseColor.a <= 0.0) discard;
-                #endif
+                float strand = sqrt(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+                diffuseColor.rgb = mix(diffuseColor.rgb, hairTint.rgb * (0.32 + 1.5 * strand), hairTint.a);
               `);
           };
-          material.customProgramCacheKey = () => shortHairCap ? 'atelier-short-hair-cap' : shortHairStrands ? 'atelier-short-hair-strands' : 'atelier-hair';
           material.needsUpdate = true;
         }
-        material.userData.hairTint.value.set(hair || '#ffffff');
-        material.userData.hairStrength.value = hair ? 1 : 0;
+        const color = new THREE.Color(hair || '#ffffff');
+        material.userData.hairTint.value.set(color.r, color.g, color.b, hair ? 1 : 0);
       }
       if (!/^Mara:eye2_/.test(material.name) || !material.map) continue;
       if (!material.userData.iris) {
@@ -130,18 +87,28 @@ export async function openViewer(item, target, { beforeShow } = {}) {
     viewers.set(target, v);
   }
   const request = v.request = Symbol();
+  v.pending = item.model;
   const current = () => viewers.get(target) === v && request === v.request;
   try {
     const ready = await v.ready;
     if (!current()) return false;
     const { load, show } = ready;
-    const models = await Promise.all([item.avatar, item.model].map(load));
+    const model = await load(item.model);
     if (!current() || (beforeShow && !await beforeShow())) return false;
     if (!current()) return false;
-    show(models, item);
+    show(model);
+    v.displayed = item.model;
     return true;
   } catch {
     return false;
+  } finally {
+    if (current()) v.pending = null;
+    // Keep only the visible outfit and the latest in-flight selection.
+    for (const [url, asset] of v.assets) {
+      if (url === v.displayed || url === v.pending) continue;
+      v.assets.delete(url);
+      void asset.then(disposeModel, () => {});
+    }
   }
 }
 
@@ -167,6 +134,18 @@ function createViewer(target) {
     const controls = v.controls = new OrbitControls(cam, r.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
+    // OrbitControls emits changes during inertia too. Stop once the pose settles.
+    const draw = () => {
+      v.raf = 0;
+      if (!active() || !v.model) return;
+      controls.update();
+      r.render(s, cam);
+    };
+    v.redraw = () => {
+      if (!v.raf && active()) v.raf = requestAnimationFrame(draw);
+    };
+    controls.addEventListener('change', v.redraw);
+    r.domElement.addEventListener('webglcontextrestored', v.redraw);
     let radius;
     let face;
     let fittedDistance;
@@ -196,19 +175,17 @@ function createViewer(target) {
       cam.far = controls.maxDistance + radius * 2;
       cam.updateProjectionMatrix();
       controls.update();
+      v.redraw();
     };
     v.fit = fit;
-    const show = ([avatar, garment], { fitScale, fitOffsetY }) => {
+    const show = avatar => {
       const firstLook = !v.model;
       v.model?.removeFromParent();
       v.platform?.removeFromParent();
       disposeModel(v.platform);
-      // Widen fitted garments around the shared origin while preserving their length.
-      if (fitScale) garment.scale.set(fitScale[0], 1, fitScale[1]);
-      if (fitOffsetY !== undefined) garment.position.y = fitOffsetY;
-      const obj = new THREE.Group().add(avatar, garment);
+      const obj = new THREE.Group().add(avatar);
       v.avatar = avatar;
-      applyColors(v.avatar, v.colors ?? { skin: '#ffffff', eyes: null, hair: null });
+      applyColors(v.avatar, v.colors ?? { skin: '#ffffff', eyes: null });
       obj.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(obj, true);
       const height = b.max.y - b.min.y;
@@ -239,7 +216,9 @@ function createViewer(target) {
       v.model = obj;
       s.add(obj, base);
       fit(firstLook);
-      r.render(s, cam);
+      // Draw before dismissing the loading lights or opening the curtains.
+      cancelAnimationFrame(v.raf);
+      draw();
     };
     const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
     if (!active()) return;
@@ -263,12 +242,6 @@ function createViewer(target) {
       fit();
     });
     v.ro.observe(el);
-    const tick = () => {
-      v.raf = requestAnimationFrame(tick);
-      controls.update();
-      r.render(s, cam);
-    };
-    v.raf = requestAnimationFrame(tick);
     return { load, show };
   });
   return v;
@@ -295,6 +268,7 @@ export function disposeViewer(target) {
     v.ro?.disconnect();
     v.controls?.dispose();
     for (const asset of v.assets.values()) void asset.then(disposeModel, () => {});
+    v.assets.clear();
     disposeModel(v.platform);
     v.r?.dispose();
     v.r?.forceContextLoss();
