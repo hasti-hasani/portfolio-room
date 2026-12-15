@@ -40,7 +40,6 @@ import { openPanel, closePanel } from './ui/panels.js';
 import { openSimple } from './ui/simple.js';
 
 document.title = P.owner && P.owner !== 'Your Name' ? `${P.owner} — Studio` : 'My Studio';
-$('#intro-tagline').textContent = P.tagline || '';
 $('#panel-close').addEventListener('click', closePanel);
 
 try {
