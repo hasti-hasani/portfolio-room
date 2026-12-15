@@ -85,9 +85,9 @@ export default {
 
   // The frames above the desk (the first three appear on the wall)
   certificates: [
-    { title: "Certificate one", issuer: "Issuer", year: "2025", image: "" },
-    { title: "Certificate two", issuer: "Issuer", year: "2024", image: "" },
-    { title: "Certificate three", issuer: "Issuer", year: "2023", image: "" },
+    {title: "Data Visualization with Python", issuer: "Maktabkhooneh", year: "2026", image: "assets/certificates/data-visualization-preview.webp", link: "assets/certificates/data-visualization.webp"},
+    {title: "Python Programming", issuer: "Maktabkhooneh", year: "2026", image: "assets/certificates/python-programming-preview.webp", link: "assets/certificates/python-programming.webp"},
+    {title: "Foundations of User Experience (UX) Design", issuer: "Maktabkhooneh", year: "2026", image: "assets/certificates/ux-design-preview.webp", link: "assets/certificates/ux-design.webp"},
   ],
 
   // The pin board beside the bookshelf: HCI on the left, machine learning on the right.
@@ -108,6 +108,9 @@ export default {
   // Each model contains the complete dressed avatar.
   garments: [
     { title: "Sleep dress", model: "assets/models/pos/sleep-look.glb", image: "assets/garments/sleep-dress.webp", color: "#e8b9b5" },
+    { title: "Short dress", model: "assets/models/pos/short-dress-print.glb", image: "assets/garments/short-dress.png", color: "#be9799" },
+    { title: "MATRIX", model: "assets/models/pos/matrix-look.glb", image: "assets/garments/matrix.webp", color: "#302d30" },
+    { title: "Long dress", model: "assets/models/pos/long-dress-look.glb", image: "assets/garments/long-dress.webp", color: "#ded7c9" },
   ],
 
   // Shown only when someone clicks a painting, or the little label on the corner of the rug
