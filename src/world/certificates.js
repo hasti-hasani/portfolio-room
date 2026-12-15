@@ -12,6 +12,13 @@ export function buildCertificates() {
   scene.add(certs);
   [-2.15, -1.5, -0.85].forEach((cx, i) => {
     part(certs, C.gold, cx - 0.23, cx + 0.23, 1.65, 1.99, -Z, -Z + 0.03, 0.008);
+    const preview = P.certificates?.[i]?.image;
+    if (preview) {
+      const map = new THREE.TextureLoader().load(preview);
+      map.colorSpace = THREE.SRGBColorSpace;
+      certs.add(plane(0.4, 0.28, mat(0xffffff, { map }), cx, 1.82, -Z + 0.032));
+      return;
+    }
     const title = P.certificates?.[i]?.title || 'Certificate';
     const tex = canvasTex(512, 360, (g, w, h) => {
       g.fillStyle = '#fffdf8'; g.fillRect(0, 0, w, h);

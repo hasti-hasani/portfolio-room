@@ -1,6 +1,7 @@
 export const portfolio = {
   "personal": {
     "name": "Hasti Hasani",
+    "tagline": "I design, I build.",
     "title": "Creative Designer and Developer",
     "introduction": "Hi, I’m Hasti. When I have an idea, I usually find myself asking two questions: how would it work, and how could I build it? That curiosity is what draws me to design, mathematics, and engineering.",
     "cv": null,
