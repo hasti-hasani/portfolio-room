@@ -24,28 +24,54 @@
 *{box-sizing:border-box}
 body{margin:0;color:#500e29;background:#fff8f1;font:1rem/1.6 'DM Sans',system-ui,sans-serif}
 a{color:inherit;text-underline-offset:6px}
+.page-loader { display: none; }
+.loading { overflow: hidden; }
+.loading body > :not(.page-loader) { visibility: hidden; }
+.loading .page-loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font: 500 .9rem system-ui, sans-serif;
+}
+.page-loader::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  margin: 0 auto 12px;
+  border: 2px solid #f6daca;
+  border-top-color: #eb722f;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader::before { animation: loading-spin .9s linear infinite; }
+  @keyframes loading-spin { to { transform: rotate(1turn); } }
+}
 .hero {
   position: relative;
   isolation: isolate;
-  height: clamp(52vw, calc(100svh - 44px), 66vw);
+  height: 63vw;
   overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 93%, rgb(0 0 0 / 92%) 95%,
+    rgb(0 0 0 / 50%) 97.5%, rgb(0 0 0 / 8%) 99.5%, transparent 100%);
   background: radial-gradient(ellipse 52% 56% at 50% 43%, #ffbdb8, #ffd9cf 54%, transparent);
 }
 .hero > * { position: absolute; margin: 0; }
+.hero:not(.ready) > :not(h1) { opacity: 0; }
 .garden { bottom: 0; width: 100%; height: 20%; }
-.hello {
-  display: flex;
-  justify-content: center;
-  gap: 19vw;
-  top: 9%;
+.hero h1 {
+  top: 6%;
   width: 100%;
-  font: italic 11vw/1 var(--editorial);
-  letter-spacing: -.05em;
+  text-align: center;
+  color: #251e21;
+  font: 600 7.6vw/.98 'DM Sans', sans-serif;
+  letter-spacing: -.07em;
 }
-.hero .branch { width: 23%; bottom: 1%; left: 18%; }
-.hero .other { left: auto; right: 20%; bottom: 3%; width: 22%; }
+.hero #name { color: #eb722f; }
+.hero .branch { width: 20%; bottom: 1%; left: 21%; }
+.hero .other { left: auto; right: 22%; bottom: 3%; }
 .hiker {
-  width: clamp(50vw, calc(96svh - 42px), 63vw);
+  width: 44%;
   aspect-ratio: 1;
   left: 52%;
   transform: translateX(-50%);
@@ -59,15 +85,6 @@ a{color:inherit;text-underline-offset:6px}
   .hiker.active .scarf{animation:breeze 5.2s ease-in-out infinite alternate}
   @keyframes breeze{from{transform:rotate(-1.5deg)}to{transform:rotate(2deg)}}
 }
-.hero h1, .hero .role {
-  font: 700 6.45vw/.9 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  letter-spacing: -.025em;
-  text-transform: uppercase;
-  bottom: 19%;
-}
-.hero h1 { left: 4%; }
-.hero .name-prefix { display: block; }
-.hero .role { right: 4%; font-size: 2.85vw; line-height: 1.02; letter-spacing: .005em; }
 nav {
   display: flex;
   justify-content: center;
@@ -80,6 +97,18 @@ nav a { display: grid; align-items: center; min-height: 44px; text-decoration: n
 nav a:hover { text-decoration: underline; }
 main{width:86%;max-width:1280px;margin:auto}
 .about{display:grid;grid-template-columns:52% 48%;align-items:center;padding:4vw 0}
+@media (prefers-reduced-motion: no-preference) {
+  hasti-studio-door {
+    animation: studio-float 5.6s ease-in-out infinite;
+  }
+  hasti-studio-door:is(:hover, :focus-within, :active) {
+    animation-play-state: paused;
+  }
+  @keyframes studio-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -9px; }
+  }
+}
 h2 {
   font: italic 400 clamp(2.35rem, 3.7vw, 3.8rem)/1.1 var(--editorial);
   letter-spacing: -.035em;
@@ -104,16 +133,12 @@ footer{position:relative;background:#f8d7ce;padding:14px 7%;display:flex;align-i
 footer hasti-hollyhock{width:clamp(82px,8vw,112px);right:8%}
 .cv{display:inline-block;background:#facbc4;border-radius:12px;padding:13px 28px;font-size:1rem}
 @media(max-width:700px){
-.hero { height: 146vw; }
-.hello { top: 5%; font-size: 15vw; gap: 12vw; }
-.hiker { width: 96%; bottom: 25%; left: 55%; }
-.hiker .body { mask-image: linear-gradient(black 85%,transparent); }
-.hero .branch { width: 38%; bottom: 29%; left: 1%; mask-image: linear-gradient(to right, black 68%, transparent 88%); }
-.hero .other { right: 1%; left: auto; bottom: 30%; width: 37%; mask-image: linear-gradient(to left, black 68%, transparent 88%); }
-.garden { height: 16%; }
-.hero h1, .hero .role { bottom: 16%; }
-.hero h1 { font-size: 10vw; }
-.hero .role { font-size: 5vw; }
+.hero { height: 117vw; }
+.hero h1 { font-size: 11.5vw; }
+.hiker { width: 87%; bottom: -2%; left: 53%; }
+.hero .branch { width: 32%; bottom: 22%; left: 1%; mask-image: linear-gradient(to right, black 68%, transparent 88%); }
+.hero .other { right: 1%; left: auto; mask-image: linear-gradient(to left, black 68%, transparent 88%); }
+.garden { height: 15%; }
 nav { font-size: clamp(.75rem, 3.3vw, .875rem); gap: 3.2vw; letter-spacing: 0; }
 .about{display:block;padding:44px 0}
 hasti-studio-door { width: min(78%, 320px); margin: 24px auto 0; }
@@ -127,7 +152,6 @@ footer h2 { font-size: clamp(1.35rem, 6vw, 1.9rem); }
 [hidden]{display:none!important}
 a:focus-visible{outline:3px solid #500d29;outline-offset:5px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-.role{max-width:7.8em}
 .row{display:block;align-content:center;padding:clamp(28px,3vw,54px) 0}
 .record{color:#35212c;padding:22px 0;overflow-wrap:anywhere}
 .record + .record{border-top:1px solid #dfc9b0}

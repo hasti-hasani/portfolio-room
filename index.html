@@ -1,28 +1,43 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hasti Hasani | Creative Designer and Developer</title>
+<script>
+  document.documentElement.classList.add('loading');
+  setTimeout(() => document.documentElement.classList.remove('loading'), 15000);
+</script>
 <link rel="stylesheet" href="/src/portfolio.css">
+<div class="page-loader" role="status">Loading…</div>
 <nav aria-label="Portfolio"><a href="#About">About</a><a href="#Projects">Projects</a><a href="#Research">Research</a><a href="#Contact">Contact</a></nav>
 <header class="hero" data-bloom-hero>
-<div class="hello"><span>Hey,</span><span>there</span></div>
-<img class="garden" src="./illustrations/garden.webp" alt="">
+<h1>I’m <span id="name"></span>,<br><span id="tagline"></span></h1>
+<img class="garden" src="./illustrations/hero-garden.webp" alt="" fetchpriority="high"
+    srcset="./illustrations/hero-garden-small.webp 960w, ./illustrations/hero-garden.webp 1920w"
+    sizes="100vw">
 <hasti-hollyhock class="branch" variant="arch"></hasti-hollyhock>
 <hasti-hollyhock class="branch other" variant="fork"></hasti-hollyhock>
 <div class="hiker" role="img" aria-label="Illustrated portrait of Hasti in a pink hiking jacket and turquoise scarf">
-  <img class="scarf" src="./illustrations/scarf.png" alt="">
-  <img class="body" src="./illustrations/body.png" alt="">
-  <img class="arm" src="./illustrations/arm.png" alt="">
-  <img src="./illustrations/joint.png" alt="">
+  <img class="scarf" src="./illustrations/hero-scarf.webp" alt="" fetchpriority="high"
+    srcset="./illustrations/hero-scarf-small.webp 800w, ./illustrations/hero-scarf.webp 1254w"
+    sizes="(max-width: 700px) 87vw, 44vw">
+  <img class="body" src="./illustrations/hero-body.webp" alt="" fetchpriority="high"
+    srcset="./illustrations/hero-body-small.webp 800w, ./illustrations/hero-body.webp 1254w"
+    sizes="(max-width: 700px) 87vw, 44vw">
+  <img class="arm" src="./illustrations/hero-arm.webp" alt="" fetchpriority="high"
+    srcset="./illustrations/hero-arm-small.webp 800w, ./illustrations/hero-arm.webp 1254w"
+    sizes="(max-width: 700px) 87vw, 44vw">
+  <img src="./illustrations/hero-joint.webp" alt="" fetchpriority="high"
+    srcset="./illustrations/hero-joint-small.webp 800w, ./illustrations/hero-joint.webp 1254w"
+    sizes="(max-width: 700px) 87vw, 44vw">
 </div>
-<h1><span class="name-prefix">I am</span><span id="name"></span></h1><p class="role"></p></header>
+</header>
 <div id="resume">
 <main><section class="about" id="About"><div><h2>About Me</h2><p id="introduction"></p>
 <div id="Education" role="group" aria-label="Education"></div>
 <a class="cv" download hidden>Download CV</a></div>
-<hasti-studio-door href="./studio/"></hasti-studio-door></section>
+<hasti-studio-door href="./studio/" label="Enter my Studio"></hasti-studio-door></section>
 <section class="row" id="Projects"><h2 data-bloom-hero>Projects<span class="project-sprig"><hasti-hollyhock></hasti-hollyhock></span></h2></section>
 <section class="row" id="Research"><research-horse></research-horse><h2>Research</h2></section></main>
 <footer id="Contact" data-bloom-hero><h2>Contact Me</h2><div class="contact-links"></div><hasti-hollyhock variant="low"></hasti-hollyhock></footer></div>
-<script defer src="/research-horse.js"></script>
-<script defer src="/studio-door.js"></script>
-<script type="module" src="/src/portfolio.js"></script></html>
+<script type="module" src="/src/portfolio.js"></script>
+<script defer fetchpriority="low" src="/studio-door.js"></script>
+</html>

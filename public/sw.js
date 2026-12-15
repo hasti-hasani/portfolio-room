@@ -12,10 +12,13 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-const put = async (req, res) => {
-  if (res.ok && res.status === 200 && res.type === 'basic') (await caches.open(CACHE)).put(req, res.clone());
-  return res;
-};
+function cacheResponse(event, request, response) {
+  if (response.status === 200 && response.type === 'basic') {
+    const copy = response.clone();
+    event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {}));
+  }
+  return response;
+}
 
 // On the first visit everything has loaded before this worker exists: the page sends the list, and it is cached
 // now (mostly straight from the browser's HTTP cache), so even the second visit is quick.
@@ -23,10 +26,13 @@ self.addEventListener('message', e => {
   if (!Array.isArray(e.data?.cache)) return;
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    for (const u of e.data.cache) {
+    for (const u of new Set(e.data.cache)) {
       const url = new URL(u, self.registration.scope);
       if (url.origin !== location.origin || url.pathname.includes('/assets/music/') || await cache.match(url)) continue;
-      try { await put(new Request(url), await fetch(url)); } catch { /* offline or gone: skip */ }
+      try {
+        const response = await fetch(url);
+        if (response.status === 200 && response.type === 'basic') await cache.put(url, response);
+      } catch { /* offline or gone: skip */ }
     }
   })());
 });
@@ -37,12 +43,12 @@ self.addEventListener('fetch', e => {
   const path = url.pathname.slice(new URL(self.registration.scope).pathname.length);
 
   if (req.mode === 'navigate' && (path === 'studio/' || path === 'studio/index.html')) {
-    e.respondWith(fetch(req).then(res => put(req, res)).catch(async () => (await caches.match(req, { ignoreSearch: true })) || Response.error()));
+    e.respondWith(fetch(req).then(res => cacheResponse(e, req, res)).catch(async () => (await caches.match(req, { ignoreSearch: true })) || Response.error()));
   } else if (path.startsWith('static/')) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => put(req, res))));
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => cacheResponse(e, req, res))));
   } else if (path.startsWith('studio/assets/') && !path.startsWith('studio/assets/music/')) {
     e.respondWith(caches.match(req).then(hit => {
-      const fresh = fetch(req).then(res => put(req, res));
+      const fresh = fetch(req).then(res => cacheResponse(e, req, res));
       if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
       return fresh;
     }));

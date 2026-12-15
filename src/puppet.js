@@ -31,17 +31,35 @@ function sync() {
   }
 }
 
-Promise.all([...portrait.querySelectorAll('img')].map(img => img.decode())).then(() => {
+async function showHero() {
+  const hero = portrait.closest('.hero');
+  const garden = hero.querySelector('.garden');
+  const layers = [...portrait.querySelectorAll('img')];
+  const gardenReady = garden.decode().catch(() => {});
+  try {
+    await Promise.all(layers.map(image => image.decode()));
+  } catch {
+    const fallback = new Image();
+    fallback.src = './illustrations/portrait.webp';
+    fallback.className = 'body';
+    fallback.alt = '';
+    await fallback.decode().catch(() => {});
+    portrait.replaceChildren(fallback);
+    return;
+  } finally {
+    await gardenReady;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    await document.fonts.ready;
+    hero.classList.add('ready');
+    document.documentElement.classList.remove('loading');
+  }
+
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= 0.5;
     sync();
   }, { threshold: 0.5 }).observe(portrait);
   reduced.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
-}).catch(() => {
-  const fallback = new Image();
-  fallback.src = './illustrations/portrait.webp';
-  fallback.className = 'body';
-  fallback.alt = '';
-  portrait.replaceChildren(fallback);
-});
+}
+
+showHero();

@@ -13,13 +13,17 @@ function entries(key, section) {
   return examples[key];
 }
 const select = selector => document.querySelector(selector);
+const researchObserver = new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  const script = document.createElement('script');
+  script.src = './research-horse.js';
+  document.head.append(script);
+}, { rootMargin: '500px 0px' });
+researchObserver.observe(select('#Research'));
 select('#name').textContent = personal.name.split(' ')[0];
 select('#introduction').textContent = personal.introduction;
-const role = select('.role');
-for (const line of (personal.title === 'Creative Designer and Developer' ? ['Creative', 'Designer and', 'Developer'] : [personal.title])) {
-  if (role.childNodes.length) role.append(document.createElement('br'));
-  role.append(line);
-}
+select('#tagline').textContent = personal.tagline;
 document.title = [personal.name, personal.title].filter(Boolean).join(' | ');
 if (personal.cv) {
   select('.cv').href = personal.cv;

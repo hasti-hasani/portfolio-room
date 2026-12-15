@@ -78,6 +78,7 @@ ${form ? form.leaves.map(args=>leaf(...args)).join("")+form.buds.map(args=>bud(.
 
   connectedCallback() {
     this.render()
+    this.value = undefined
     this.hero=this.closest('[data-bloom-hero]') || this.parentElement
     this.abort=new AbortController()
     const options={passive:true,signal:this.abort.signal}
@@ -148,7 +149,9 @@ ${form ? form.leaves.map(args=>leaf(...args)).join("")+form.buds.map(args=>bud(.
 
   get progress(){return this.value}
   set progress(value) {
-    this.value=Math.max(0,Math.min(1,value))
+    const next = Math.max(0, Math.min(1, value))
+    if (next === this.value) return
+    this.value = next
     this.setAttribute('aria-pressed', String(this.value >= .5))
     this.flowers.forEach(({petals,center},index)=>{
       const phase=(this.value-index*.21/(this.flowers.length-1))/.79
