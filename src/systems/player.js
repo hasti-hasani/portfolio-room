@@ -8,7 +8,8 @@ import { colliders } from '../core/build.js';
 import { door } from '../world/door.js';
 import { onRug } from '../world/rug.js';
 import { sound, playSfx, playStep } from './audio.js';
-import { showHint, hideHint } from './hint.js';
+import { startTour } from './tour.js';
+import { hideHint } from './hint.js';
 
 export const player = { x: START.x, z: 3.9, yaw: 0, pitch: -0.02 };
 export const keys = {};
@@ -114,7 +115,7 @@ export function updatePlayer(dt) {
     player.z = 3.9 + (START.z - 3.9) * k;
     player.yaw = START.yaw * k;
     player.pitch = THREE.MathUtils.lerp(-0.02, START.pitch, k);
-    if (t > 3.5) { state.mode = 'play'; showHint(); }
+    if (t > 3.5) { state.mode = 'play'; startTour(); }
   } else if (state.tween) {
     const tw = state.tween;
     tw.t += dt / tw.dur;

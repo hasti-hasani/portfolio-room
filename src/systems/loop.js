@@ -44,7 +44,7 @@ function loop() {
 
   // Keep audio fades running even while the studio canvas is covered.
   updateMusic(dt, clock.elapsedTime);
-  const hiddenRoom = state.panel === 'garments' || state.simple;
+  const hiddenRoom = state.panel === 'garments' || state.panel === 'memories' || state.simple;
   if (covered !== hiddenRoom) {
     covered = hiddenRoom;
     updateHotspots();

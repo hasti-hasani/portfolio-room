@@ -119,3 +119,10 @@ export function petCat(e) {
   invalidate();
   return true;
 }
+
+export function greetPuchoo() {
+  if (!cat?.object.visible) return null;
+  cat.react();
+  invalidate();
+  return cat.object.position;
+}

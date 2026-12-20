@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { scene, renderer, camera } from '../core/renderer.js';
 import { invalidate } from '../core/frame.js';
 
-const lights = 3, samples = 9;
+import { lights, samples, lightPhase, orbitSpeed, trailStrength } from '../lightSettings.js';
 const positions = new Float32Array(lights * samples * 3);
 const strengths = new Float32Array(lights * samples);
-for (let i = 0; i < strengths.length; i++) strengths[i] = 1 - (i % samples) / samples;
+for (let i = 0; i < strengths.length; i++) strengths[i] = trailStrength(i % samples);
 const geometry = new THREE.BufferGeometry();
 const position = new THREE.BufferAttribute(positions, 3).setUsage(THREE.DynamicDrawUsage);
 geometry.setAttribute('position', position);
@@ -73,9 +73,9 @@ export function updateFloatingLights(dt) {
   remaining = Math.max(0, remaining - dt);
   material.uniforms.pixelScale.value = renderer.domElement.height;
   for (let i = 0; i < lights; i++) {
-    const phase = i * 2.4;
+    const phase = lightPhase(i);
     if (remaining > 0) {
-      const angle = elapsed * (1.3 + i * 0.1) + phase;
+      const angle = elapsed * orbitSpeed(i) + phase;
       goal.copy(center).addScaledVector(across, radius * Math.cos(angle))
         .addScaledVector(front, 0.04 * Math.sin(angle * 2));
       goal.y += height * Math.sin(angle);

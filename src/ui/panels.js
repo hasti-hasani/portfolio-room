@@ -1,5 +1,6 @@
 // The side panel that opens for each object, filled from content.js
 import P from '../content.js';
+import { renderMemories } from './memories.js';
 import { $, h } from '../util.js';
 import { state } from '../core/state.js';
 import { closeUp } from '../systems/player.js';
@@ -33,6 +34,7 @@ export const PANELS = {
   projects: { title: 'Projects', render: el => (P.projects || []).forEach(p => el.append(card(p, { linkText: 'View case study' }))) },
   articles: { title: 'Articles', render: el => (P.articles || []).forEach(a => el.append(card(a, { image: false, linkText: 'Read' }))) },
   certificates: { title: 'Certificates', render: el => el.append(h('div', { class: 'grid' }, (P.certificates || []).map(c => card(c, { linkText: 'View certificate' })))) },
+  memories: { title: 'Through my lens', render: renderMemories },
   garments: {
     title: 'Digital Atelier',
     render: el => {
@@ -187,6 +189,7 @@ export const PANELS = {
 };
 
 export function openPanel(key) {
+  $('#panel').albumCleanup?.();
   disposeViewer();
   const def = PANELS[key];
   $('#panel-title').textContent = def.title;
@@ -197,11 +200,13 @@ export function openPanel(key) {
   state.panel = key;
   const panel = $('#panel');
   panel.classList.toggle('wardrobe-panel', key === 'garments');
+  panel.classList.toggle('memory-panel', key === 'memories');
   panel.classList.add('open');
   panel.setAttribute('aria-hidden', 'false');
   $('#panel-close').focus({ preventScroll: true });
 }
 export function closePanel() {
+  $('#panel').albumCleanup?.();
   $('#panel-body .wardrobe-lights')?.remove();
   disposeViewer();
   state.panel = null;

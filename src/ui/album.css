@@ -1,0 +1,90 @@
+@font-face { font-family:"Album Hand"; src:url("./caveat.woff2") format("woff2"); font-weight:500; font-display:swap }
+#panel.memory-panel {
+  inset:0; width:auto; height:auto; border-radius:0; color:var(--ink);
+  background:linear-gradient(125deg,#f6d7d2,var(--cream) 54%,#dce7e3);
+}
+.memory-panel .panel-head {position:absolute; inset:0 0 auto; padding:22px 3vw; z-index:5; pointer-events:none}
+.memory-panel .panel-head h2 {font:400 clamp(25px,3vw,46px)/1 'DM Serif Display',Georgia,serif}
+.memory-panel .close {pointer-events:auto;background:var(--panel)}
+.memory-panel .panel-body {flex:1; padding:0; overflow:auto; display:flex; flex-direction:column}
+.prints {position:relative; flex:1 0 auto; display:grid;place-items:center;overflow:hidden;touch-action:pan-y;padding:20px 0}
+.prints figure {
+  --photo:min(67dvh,43vw,650px);
+  position:relative; grid-area:1/1; margin:0; box-sizing:content-box;
+  width:var(--photo); padding:clamp(9px,1.55vh,18px); background:#fffdf6;
+  box-shadow:0 14px 32px #67484130,0 2px 6px #66402e16;
+  text-align:center; transform:rotate(-1.3deg); z-index:2;
+  transition:transform .45s ease; animation:album-drift 5s ease-in-out infinite;
+}
+.prints figure[hidden]{display:none}
+.prints figure:nth-child(5),.prints figure:nth-child(8){--photo:min(61dvh,43vw,580px)}
+
+.prints figure:nth-child(10),.prints figure:last-child {--photo:min(72dvh,50vw,760px)}
+.prints figure:not([data-side="0"]) {
+  position:absolute; width:min(32dvh,20vw); z-index:1; cursor:pointer;
+  left:85%; transform:translateX(-50%) rotate(7deg); animation-delay:-2s;
+}
+.prints figure[data-side="-1"]{left:15%; transform:translateX(-50%) rotate(-7deg); animation-delay:-3.5s}
+.prints img {display:block; width:100%;height:auto; filter:sepia(.46) saturate(.86) contrast(.9) brightness(1.05)}
+.prints figure:last-child img {filter:none}
+.prints p {white-space:pre-line; margin:.6em .2em .35em; font:500 clamp(20px,2.95dvh,30px)/1.07 "Album Hand","Segoe Print",cursive; color:#382b32; text-wrap:balance}
+.prints figure:not([data-side="0"]) p {font-size:clamp(14px,1.65dvh,19px)}
+.print-controls {position:absolute;bottom:4vh;left:3vw;z-index:4;display:flex;align-items:center;gap:14px;font:14px "DM Sans",sans-serif;letter-spacing:1px}
+.print-controls button {border:none;background:var(--panel);color:var(--ink);border-radius:50%;width:46px;height:46px;font:24px Georgia;cursor:pointer;box-shadow:0 3px 12px #71585316}
+.print-controls button:enabled:hover {background:var(--ink);color:var(--cream)}
+.print-controls button:disabled {visibility:hidden}
+@keyframes album-drift {0%,100%{translate:0 3px}50%{translate:0 -4px}}
+.print-sparks {
+  position:absolute; pointer-events:none; left:50%; top:50%;
+  width:136%; aspect-ratio:1; transform:translate(-50%,-50%);
+}
+.prints figure:nth-child(10) .print-sparks {width:118%}
+.print-sparks span, .print-sparks i {position:absolute;inset:0}
+.print-sparks span {animation:album-orbit var(--period) linear infinite;transform:rotate(var(--phase))}
+.print-sparks i {transform:rotate(var(--tail))}
+.print-sparks i::before {
+  content:""; position:absolute; top:50%; left:100%; translate:-50% -50%;
+  width:var(--size); height:var(--size); border-radius:50%;
+  background:radial-gradient(circle,#ffffff 6%,#fffdf4 24%,#ffe8bf85 48%,transparent 71%);
+  box-shadow:0 0 9px #fff6dfcc;
+}
+@keyframes album-orbit {to{transform:rotate(calc(var(--phase) + 1turn))}}
+@media(max-aspect-ratio: 6/5), (max-width:800px){
+  .memory-panel .panel-head {position:relative;padding:14px 5vw 0}
+  .prints figure[data-side="0"] {width:min(72vw,56dvh)}
+
+  .prints figure:not([data-side="0"]){left:97%;width:24vw}
+  .prints figure[data-side="-1"] {left:3%}
+  .print-controls {position:relative;inset:auto;justify-content:center;padding-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){.prints figure{animation:none;transition:none}.print-sparks{display:none}}
+
+.album-line {position:relative;display:flex;align-items:center;width:min(88vw,390px);margin:0 auto 10px;flex-shrink:0}
+.album-line::before {content:'';position:absolute;inset:50% 3.57% auto;height:1px;background:#a2787166}
+.album-line button {position:relative;flex:1;padding:0;height:34px;background:none;border:0;cursor:pointer}
+.album-line button::after {content:'';display:block;margin:auto;width:6px;height:6px;border-radius:50%;background:#c59b92;transition:scale .2s}
+.album-line button:hover::after {scale:1.45}
+.album-line button[aria-current=step]::after {background:#935451;scale:1.7;box-shadow:0 0 0 2px #fff9ee,0 0 8px 3px #ffd295}
+.memory-panel .album-audio {position:absolute;right:calc(3vw + 58px);top:22px;z-index:6;background:#fffaf4cf}
+.print-sparks {transition:translate .55s ease-out}
+.print-sparks.gather span {animation-play-state:paused}
+.print-sparks.gather i::before {width:6px;height:6px;box-shadow:0 0 8px #fff6db}
+.prints video {position:absolute;top:clamp(9px,1.55vh,18px);left:clamp(9px,1.55vh,18px);width:calc(100% - 2 * clamp(9px,1.55vh,18px));aspect-ratio:16/9;object-fit:cover;opacity:0;filter:sepia(.46) saturate(.86) contrast(.9) brightness(1.05);transition:opacity .25s}
+.prints video.playing {opacity:1}
+.prints figure:nth-child(10){cursor:pointer}
+.hug-play {position:absolute;top:22px;right:22px;width:36px;height:36px;border-radius:50%;background:#fffaf5dd;color:#70484a;border:none;cursor:pointer}
+.paw {position:absolute;right:4%;bottom:3%;font-size:clamp(17px,3vh,30px);filter:grayscale(1) sepia(.7);opacity:.69;rotate:-18deg}
+.album-contact {display:inline-block;font:500 clamp(20px,3vh,28px) "Album Hand",cursive;color:#934d50;text-underline-offset:4px}
+.prints figure:not([data-side="0"]) :is(.album-contact,.paw,.hug-play){display:none}
+.prints figure:last-child {--photo:min(57dvh,43vw,550px)}
+.prints figure[data-side="0"]:not(:nth-child(10)) img {max-height:60dvh;object-fit:cover}
+@media(min-aspect-ratio:6/5) and (min-width:801px){
+  .prints figure[data-side="0"]:not(:nth-child(10)){width:min(60dvh,43vw,600px)}
+  .prints figure:nth-child(5)[data-side="0"],.prints figure:nth-child(8)[data-side="0"]{width:min(54dvh,43vw,580px)}
+}
+@media(max-aspect-ratio:6/5),(max-width:800px){
+  .album-line{margin-bottom:0}
+  .memory-panel .album-audio {top:14px;right:calc(5vw + 48px);font-size:12px;padding:8px}
+  .memory-panel .panel-head h2 {font-size:min(6vw,28px)}
+}
+@media(prefers-reduced-motion:reduce){.album-line button::after,.prints video{transition:none}}

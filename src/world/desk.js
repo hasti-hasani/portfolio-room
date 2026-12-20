@@ -4,6 +4,7 @@ import { C, HQ } from '../config.js';
 import { part, rod3, canvasTex, addCollider } from '../core/build.js';
 import { mat, brass, LINEN } from '../core/materials.js';
 import { scene } from '../core/renderer.js';
+import { makeInteractive } from '../systems/interactives.js';
 
 export let lampLight, shade;
 
@@ -11,6 +12,23 @@ export function buildDesk() {
   part(scene, C.woodLight, -2.2, -0.8, 0.72, 0.76, -2.48, -1.82, 0.01);
   for (const [lx, lz] of [[-2.15, -2.43], [-0.85, -2.43], [-2.15, -1.87], [-0.85, -1.87]]) part(scene, C.wood, lx - 0.02, lx + 0.02, 0, 0.72, lz - 0.02, lz + 0.02, 0.008);
   addCollider(-2.2, -0.8, -2.5, -1.8);
+  const camera = new THREE.Group();
+  scene.add(camera);
+  camera.position.set(-1.89, .76, -2.045);
+  camera.rotation.y = .18;
+  camera.scale.setScalar(.72);
+  const leather = mat(0x854433), enamel = mat(0xffe6bc), rim = mat(0x33262b);
+  part(camera, enamel, -.112, .112, 0, .139, -.048, .048, .012);
+  part(camera, leather, -.113, .113, .013, .099, -.049, .049, .009);
+  part(camera, rim, -.086, -.049, .107, .13, .047, .052, .003);
+  part(camera, enamel, -.034, .034, .136, .16, -.039, .035, .006);
+  rod3([.073,.137,0],[.073,.154,0],.019,leather,camera);
+  for (const [z,end,r,m] of [[.048,.065,.059,rim],[.065,.086,.053,enamel],
+    [.086,.103,.049,rim],[.103,.105,.034,mat(0x213748,{roughness:.14})]]) {
+    rod3([0,.068,z],[0,.068,end],r,m,camera);
+  }
+  rod3([-.012,.082,.105],[-.012,.082,.107],.007,enamel,camera);
+  makeInteractive(camera,'memories','My story',[-1.89,.96,-2.045],[-1.98,-1.18,-1.89,.84,-2.045]);
 
   // An ergonomic desk chair: a curved mesh back with lumbar support and a headrest, padded seat, armrests,
   // a gas lift and a five-star base on castors. It faces the desk (−z), turned a touch toward the room.
