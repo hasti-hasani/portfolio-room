@@ -39,7 +39,7 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <p>Our biggest design challenge was keeping the app easy to use. Someone opening Comma to save a film might later want to find people who love it or start a discussion. We wanted each of those tasks to feel simple on its own.</p>
 <p>Over three months, we collaborated on the interface and user flows. I contributed to UI/UX design using Figma, with Codex and Claude as AI assistants. The product owner helped shape the design and developed the app.</p>
 </div>
-<img src="/projects/comma/en-home-light.webp" alt="Comma home screen with the Board and personal lists">
+<img src="/projects/comma/splash.jpg" alt="Comma launch screen">
 </header>
 <style>
 .explorer{display:block;background:#f4e8ed;border-radius:24px;padding:clamp(18px,4vw,38px);margin:28px 0;color:#500e29}
@@ -54,20 +54,26 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <h2 id="explorer-title">Explore the interface</h2>
 <div class="screen-controls" role="group" aria-label="Product screens">
 <button type="button" aria-pressed="true" data-screen="board">Board</button>
-<button type="button" aria-pressed="false" data-screen="lists">Lists · English</button>
-<button type="button" aria-pressed="false" data-screen="persian">Lists · فارسی</button>
-<button type="button" aria-pressed="false" data-screen="labels">Taste labels</button>
+<button type="button" aria-pressed="false" data-screen="splash">App launch</button>
+<button type="button" aria-pressed="false" data-screen="lists">Movie list</button>
+<button type="button" aria-pressed="false" data-screen="people">People</button>
+<button type="button" aria-pressed="false" data-screen="profile">Profile</button>
 <button type="button" aria-pressed="false" data-screen="rooms">Discussions</button>
+<button type="button" aria-pressed="false" data-screen="suggestions">Suggestions</button>
+<button type="button" aria-pressed="false" data-screen="messages">Messages</button>
 </div>
 <div class="screen-preview">
 <div aria-live="polite"><h3>Board</h3><p>The Board surfaces media in progress across the four categories.</p></div>
 <img src="/projects/comma/en-home-light.webp" data-asset="board" alt="Comma home screen with the Board and category lists">
 </div>
 <div hidden>
-<img src="/projects/comma/en-lists-light.webp" data-asset="lists" alt="English LTR lists in light mode">
-<img src="/projects/comma/lists-dark.webp" data-asset="persian" alt="Persian RTL lists in dark mode">
-<img src="/projects/comma/en-label-light.webp" data-asset="labels" alt="Taste label selection">
-<img src="/projects/comma/en-create-light.webp" data-asset="rooms" alt="Discussion room setup and entry rules">
+<img src="/projects/comma/splash.jpg" data-asset="splash" alt="App launch screen in Comma">
+<img src="/projects/comma/lists.jpg" data-asset="lists" alt="Movie list screen in Comma">
+<img src="/projects/comma/people.jpg" data-asset="people" alt="People screen in Comma">
+<img src="/projects/comma/profile.jpg" data-asset="profile" alt="Profile screen in Comma">
+<img src="/projects/comma/rooms.jpg" data-asset="rooms" alt="Discussions screen in Comma">
+<img src="/projects/comma/suggestions.jpg" data-asset="suggestions" alt="Suggestions screen in Comma">
+<img src="/projects/comma/messages.png" data-asset="messages" alt="Messages screen in Comma">
 </div>
 </section>
 
@@ -80,10 +86,13 @@ const assets = new Map([...explorer.querySelectorAll('[data-asset]')].map(image 
 const preview = explorer.querySelector('.screen-preview');
 const screenNotes = {
   board: 'The Board surfaces media in progress across the four categories.',
-  lists: 'Category-specific lists group saved titles and expose ratings and favorites in an English LTR layout.',
-  persian: 'The Persian view shows the same list workflow in RTL with the dark theme applied.',
-  labels: 'The first ten favorites in a category inform suggested taste labels. The selected label appears on the profile and can help match people with similar tastes.',
-  rooms: 'Room setup exposes participation rules and capacity. Users can preview room details before joining text or voice discussions.'
+  splash: 'The launch screen introduces the Comma brand.',
+  lists: 'Filter movies by watch status or view favorites.',
+  people: 'Matches require two shared favorites or one shared taste label.',
+  profile: 'The profile brings favorites, discussions and the Board together.',
+  rooms: 'Discussion previews show capacity, language and entry restrictions.',
+  suggestions: 'Suggestions use favorite movies and an optional mood prompt.',
+  messages: 'The Messages tab shows private conversation previews.'
 };
 for (const control of controls) {
   control.addEventListener('click', () => {
@@ -95,7 +104,7 @@ for (const control of controls) {
   });
 }
 </script>
-<aside><a href="../#Projects">← Back to projects</a><small>Product screenshots from <a href="https://comma.cam/?lang=en&amp;theme=light">Comma ↗</a></small></aside>
+<aside><a href="../#Projects">← Back to projects</a><small>Product screenshots of <a href="https://comma.cam/?lang=en&amp;theme=light">Comma ↗</a></small></aside>
 </main>
 </body>
 </html>

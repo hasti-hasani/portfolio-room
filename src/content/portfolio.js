@@ -28,7 +28,7 @@ export const portfolio = {
       "category": "UI/UX Design",
       "year": "2026",
       "summary": "A bilingual social app for films, series, books and music.",
-      "thumbnail": { "src": "projects/comma/en-home-light.webp", "alt": "Comma’s lists and activity board" },
+      "thumbnail": { "src": "projects/comma/splash.jpg", "alt": "Comma launch screen" },
       "detailPage": "comma/"
     }
   ],
