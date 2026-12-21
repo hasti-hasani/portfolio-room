@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comma · UI/UX Design | Hasti Hasani</title>
+<title>Comma | Cross-platform Social App | Hasti Hasani</title>
 <link rel="stylesheet" href="/src/portfolio.css">
 <style>
 main{max-width:960px;padding:clamp(30px,6vw,80px) 0}
 header,article{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:42px 0;border-bottom:1px solid var(--rule)}
 header{grid-template-columns:1.6fr 1fr;padding-top:0}
-main h1{font:600 clamp(3rem,8vw,6rem)/1 'DM Sans',sans-serif;letter-spacing:-.065em;margin:14px 0}
+main h1{font:600 clamp(2.4rem,5.5vw,4.5rem)/1 'DM Sans',sans-serif;letter-spacing:-.065em;margin:14px 0}
 main h2{font:italic 400 clamp(2rem,4vw,3rem)/1.1 var(--editorial);letter-spacing:-.035em;margin:0 0 18px}
 main p{font-size:1.06rem;line-height:1.65;color:#35212c;margin:14px 0}
 main small,figcaption{color:#745659;font-size:.91rem;line-height:1.5}
@@ -27,11 +27,15 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <header>
 <div>
 <small>UI/UX Design · September–November 2026 · Remote</small>
-<h1>Comma</h1>
-<p>Comma is a bilingual social app for discovering, tracking and discussing films, TV series, books and music on Android and the web. Users can recommend titles to friends and invite them to discussions.</p>
+<h1>Comma | Cross-platform Social App</h1>
+<small>Product timeline · May 2026 – Present · Remote</small>
+<p>Bilingual social app for discovering and discussing films, TV series, books, and music.</p>
+<p>Built and shipped Android and web apps from a shared TypeScript codebase using React Native, Expo, and React Native Web, backed by a Node.js API and MongoDB.</p>
+<p>Built personal lists with ratings and favorites, AI-powered recommendations, and a feature that helps users find people with shared favorites and taste labels.</p>
+<p>Developed discussion rooms and private messaging, with features for recommending titles to friends and inviting them to discussions.</p>
+<p>Designed and implemented a shared design system for Android and web with Persian (RTL) and English (LTR) layouts and light and dark themes. Set up automated checks and tests with GitHub Actions.</p>
 <p>Our biggest design challenge was keeping the app easy to use. Someone opening Comma to save a film might later want to find people who love it or start a discussion. We wanted each of those tasks to feel simple on its own.</p>
 <p>Over three months, we collaborated on the interface and user flows. Hasti contributed to UI/UX design using Figma, with Codex and Claude as AI assistants. The product owner helped shape the design and developed the app.</p>
-<small>Personal lists, AI-powered recommendations, taste matching, discussion rooms and private messaging.</small>
 </div>
 <img src="/projects/comma/en-home-light.webp" alt="Comma home screen with the Board and personal lists">
 </header>
@@ -64,19 +68,7 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <img src="/projects/comma/en-create-light.webp" data-asset="rooms" alt="Discussion room setup and entry rules">
 </div>
 </section>
-<article aria-labelledby="product-overview">
-<div>
-<h2 id="product-overview">Comma | Cross-platform Social App</h2>
-<small>Product timeline · May 2026 – Present · Remote</small>
-<p>Bilingual social app for discovering and discussing films, TV series, books, and music.</p>
-<p>Built and shipped Android and web apps from a shared TypeScript codebase using React Native, Expo, and React Native Web, backed by a Node.js API and MongoDB.</p>
-</div>
-<div>
-<p>Built personal lists with ratings and favorites, AI-powered recommendations, and a feature that helps users find people with shared favorites and taste labels.</p>
-<p>Developed discussion rooms and private messaging, with features for recommending titles to friends and inviting them to discussions.</p>
-<p>Designed and implemented a shared design system for Android and web with Persian (RTL) and English (LTR) layouts and light and dark themes. Set up automated checks and tests with GitHub Actions.</p>
-</div>
-</article>
+
 <script>
 const explorer = document.querySelector('.explorer');
 const controls = [...explorer.querySelectorAll('[data-screen]')];

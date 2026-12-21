@@ -24,7 +24,7 @@ export const portfolio = {
   ],
   "projects": [
     {
-      "title": "Comma",
+      "title": "Comma | Cross-platform Social App",
       "category": "UI/UX Design",
       "year": "2026",
       "summary": "A bilingual social app for films, series, books and music.",
