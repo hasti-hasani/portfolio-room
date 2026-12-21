@@ -18,6 +18,7 @@ figure{display:flex;gap:4%;margin:0;align-items:center;flex-wrap:wrap}
 figure img{width:48%;border-radius:14px;border:1px solid var(--rule)}
 header img{width:100%;max-width:275px;justify-self:center;border-radius:22px}
 figcaption{margin-top:14px}
+.case-section { padding:28px 0; border-bottom:1px solid var(--rule); }
 aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
 .project-header { grid-template-areas: "intro launch" "details launch"; column-gap: 5%; row-gap: 8px; }
 .project-intro { grid-area: intro; }
@@ -48,15 +49,12 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <h1>Comma</h1>
 <p class='project-subtitle'>Cross-platform Social App</p>
 <small>Product timeline · May 2026 – Present · Remote</small>
-<p>Bilingual social app for discovering and discussing films, TV series, books, and music.</p>
+<p>Comma helps people discover and discuss films, TV series, books, and music in Persian and English.</p>
 <div class="project-links"><a class="explore-jump" href="https://comma.cam/">Visit comma.cam ↗</a>
 <a class="explore-jump" href="#interface">Explore the interface ↓</a></div>
 </div>
 <div class="project-details">
-<p>Built and shipped Android and web apps from a shared TypeScript codebase using React Native, Expo, and React Native Web, backed by a Node.js API and MongoDB.</p>
-<p>Built personal lists with ratings and favorites, AI-powered recommendations, and a feature that helps users find people with shared favorites and taste labels.</p>
-<p>Developed discussion rooms and private messaging, with features for recommending titles to friends and inviting them to discussions.</p>
-<p>Designed and implemented a shared design system for Android and web with Persian (RTL) and English (LTR) layouts and light and dark themes. Set up automated checks and tests with GitHub Actions.</p>
+
 <p>Our biggest design challenge was keeping the app easy to use. Someone opening Comma to save a film might later want to find people who love it or start a discussion. We wanted each of those tasks to feel simple on its own.</p>
 <p>Over three months, we collaborated on the interface and user flows. I contributed to UI/UX design using Figma, with Codex and Claude as AI assistants. The product owner helped shape the design and developed the app.</p>
 </div>
@@ -130,6 +128,19 @@ for (const control of controls) {
   });
 }
 </script>
+<section class="case-section" aria-labelledby="product-technology">
+<h2 id="product-technology">Product and technology</h2>
+<p>Bilingual social app for discovering and discussing films, TV series, books, and music.</p>
+<p>Built and shipped Android and web apps from a shared TypeScript codebase using React Native, Expo, and React Native Web, backed by a Node.js API and MongoDB.</p>
+<p>Built personal lists with ratings and favorites, AI-powered recommendations, and a feature that helps users find people with shared favorites and taste labels.</p>
+<p>Developed discussion rooms and private messaging, with features for recommending titles to friends and inviting them to discussions.</p>
+<p>Designed and implemented a shared design system for Android and web with Persian (RTL) and English (LTR) layouts and light and dark themes. Set up automated checks and tests with GitHub Actions.</p>
+</section>
+<section class="case-section" aria-labelledby="outcome">
+<h2 id="outcome">What shipped and what I learned</h2>
+<p>We shipped Comma on Android and the web with Persian and English layouts and light and dark themes.</p>
+<p>I learned how to work with a teammate to solve problems through design. Putting myself in the user’s place helped me ask what someone came to do, what they needed to see first, and how we could make the next step easier.</p>
+</section>
 <aside><a href="../#Projects">← Back to projects</a><small>Product screenshots of <a href="https://comma.cam/?lang=en&amp;theme=light">Comma ↗</a></small></aside>
 </main>
 </body>
