@@ -26,6 +26,8 @@ export const portfolio = {
   "research": [
     {
       "title": "AI-Assisted Personalized Apparel Design",
+      "authors": "Hasti Hasani",
+      "supervisor": "Tahmineh Yahyazadeh",
       "year": "Winter 2024–25",
       "detailPage": "research/"
     }
