@@ -17,14 +17,14 @@ export function addCoffeeDetails(scene, coffee, glassY) {
       ctx.strokeStyle = color;
       ctx.stroke();
     }
-    arc(96, 96, 68, 0, 6.29, 8, '#75888836');
+    arc(96, 96, 68, 0, 6.29, 8, '#79503536');
     for (const [a, b, w] of [[0.1, 1.82, 5], [1.96, 2.8, 3], [2.86, 4.75, 6], [5.14, 6.23, 4]]) {
-      arc(96, 97, 69, a, b, w, '#46505080');
-      arc(96, 94, 68, a, b, w * .75, '#fffbeac9');
+      arc(96, 97, 69, a, b, w, '#492819a0');
+      arc(96, 94, 68, a, b, w * .75, '#a36a45a0');
     }
     for (const [x, y, r] of [[34, 145, 5], [45, 151, 2], [151, 40, 3]]) {
-      arc(x, y, r, 0, 6.29, 2, '#4e616280');
-      arc(x, y, r, 3, 5, 2, '#ffffffcc');
+      arc(x, y, r, 0, 6.29, 2, '#5a342180');
+      arc(x, y, r, 3, 5, 2, '#b88155a0');
     }
   });
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(.1, .1),
@@ -56,7 +56,7 @@ export function addCoffeeDetails(scene, coffee, glassY) {
       }
       void main() {
         float fade = smoothstep(0., .13, vUv.y) * (1. - smoothstep(.22, 1., vUv.y));
-        gl_FragColor = vec4(.32, .112, .038, .52 * fade * (plume(0., -.069) + plume(2.2, .069)));
+        gl_FragColor = vec4(1., 1., 1., .36 * fade * (plume(0., -.069) + plume(2.2, .069)));
         #include <colorspace_fragment>
       }`,
   }));

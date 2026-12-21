@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import dracoScript from 'three/addons/libs/draco/gltf/draco_decoder.js?url';
 import dracoWasm from 'three/addons/libs/draco/gltf/draco_decoder.wasm?url';
 import dracoWrapper from 'three/addons/libs/draco/gltf/draco_wasm_wrapper.js?url';
+import { wardrobeMotion } from './wardrobeMotion.js';
 import { h } from '../util.js';
 
 const viewers = new Map();
@@ -20,6 +21,7 @@ export function setViewerColors(target, colors) {
   v.colors = colors;
   if (v.avatar) {
     applyColors(v.avatar, colors);
+    v.motion?.react();
     v.redraw();
   }
 }
@@ -27,6 +29,7 @@ export function setViewerColors(target, colors) {
 export function setViewerFaceFocus(target, focused) {
   const v = viewers.get(target);
   if (!v || Boolean(v.faceFocus) === focused) return;
+  v.motion?.sync();
   v.faceFocus = focused;
   v.fit?.(true);
 }
@@ -87,6 +90,7 @@ export async function openViewer(item, target, { beforeShow } = {}) {
     viewers.set(target, v);
   }
   const request = v.request = Symbol();
+  v.motion?.pause();
   v.pending = item.model;
   const current = () => viewers.get(target) === v && request === v.request;
   try {
@@ -96,7 +100,7 @@ export async function openViewer(item, target, { beforeShow } = {}) {
     const model = await load(item.model);
     if (!current() || (beforeShow && !await beforeShow())) return false;
     if (!current()) return false;
-    show(model);
+    show(model, item.title);
     v.displayed = item.model;
     return true;
   } catch {
@@ -139,6 +143,7 @@ function createViewer(target) {
       v.raf = 0;
       if (!active() || !v.model) return;
       controls.update();
+      v.motion?.update();
       r.render(s, cam);
     };
     v.redraw = () => {
@@ -178,7 +183,8 @@ function createViewer(target) {
       v.redraw();
     };
     v.fit = fit;
-    const show = avatar => {
+    const show = (avatar, title) => {
+      v.motion?.dispose();
       const firstLook = !v.model;
       v.model?.removeFromParent();
       v.platform?.removeFromParent();
@@ -213,8 +219,11 @@ function createViewer(target) {
       );
       base.position.y = feet - thickness / 2;
       radius = Math.max(sphere.radius, Math.hypot(baseRadius, feet - thickness));
-      v.model = obj;
-      s.add(obj, base);
+      const pivot = new THREE.Group();
+      pivot.add(obj);
+      v.model = pivot;
+      s.add(pivot, base);
+      v.motion = wardrobeMotion(v, controls, title);
       fit(firstLook);
       // Draw before dismissing the loading lights or opening the curtains.
       cancelAnimationFrame(v.raf);
@@ -269,6 +278,7 @@ export function disposeViewer(target) {
   for (const host of target ? [target] : viewers.keys()) {
     const v = viewers.get(host);
     if (!v) continue;
+    v.motion?.dispose();
     viewers.delete(host);
     cancelAnimationFrame(v.raf);
     v.ro?.disconnect();

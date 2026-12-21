@@ -69,8 +69,8 @@
 .print-sparks {transition:translate .55s ease-out}
 .print-sparks.gather span {animation-play-state:paused}
 .print-sparks.gather i::before {width:6px;height:6px;box-shadow:0 0 8px #fff6db}
-.prints video {position:absolute;top:clamp(9px,1.55vh,18px);left:clamp(9px,1.55vh,18px);width:calc(100% - 2 * clamp(9px,1.55vh,18px));aspect-ratio:16/9;object-fit:cover;opacity:0;filter:sepia(.46) saturate(.86) contrast(.9) brightness(1.05);transition:opacity .25s}
-.prints video.playing {opacity:1}
+.prints video {position:absolute;top:clamp(9px,1.55vh,18px);left:clamp(9px,1.55vh,18px);width:calc(100% - 2 * clamp(9px,1.55vh,18px));aspect-ratio:16/9;object-fit:contain;background:#201817;pointer-events:none;opacity:0;filter:sepia(.46) saturate(.86) contrast(.9) brightness(1.05);transition:opacity .25s}
+.prints video.playing {opacity:1;pointer-events:auto}
 .prints figure:nth-child(10){cursor:pointer}
 .hug-play {position:absolute;top:22px;right:22px;width:36px;height:36px;border-radius:50%;background:#fffaf5dd;color:#70484a;border:none;cursor:pointer}
 .paw {position:absolute;right:4%;bottom:3%;font-size:clamp(17px,3vh,30px);filter:grayscale(1) sepia(.7);opacity:.69;rotate:-18deg}

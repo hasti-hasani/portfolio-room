@@ -82,7 +82,7 @@ export function renderMemories(el) {
     index = Math.max(0, Math.min(index + delta, frames.length - 1));
     dots.forEach((dot,i)=>dot.setAttribute('aria-current',i===index?'step':'false'));
     contact.tabIndex=index===frames.length-1?0:-1;
-    play.tabIndex=index===9?0:-1;
+
     if(index===frames.length-1 && !reduced) heartTimer=setTimeout(heart,800);
     const focused = document.activeElement;
     previous.disabled = index === 0;
@@ -126,37 +126,67 @@ export function renderMemories(el) {
     type:'button','aria-label':(i+1)+' · '+alt,onclick:()=>move(i-index)
   }));
   const timeline = h('nav',{class:'album-line','aria-label':'Jump to a memory'},dots);
-  const clip = h('video',{muted:'',playsinline:'',preload:'none','aria-label':'A group hug in a field'});
-  clip.muted = true;
-  const play = h('button',{class:'hug-play','aria-label':'Play group hug'},'▶');
-  const friends = prints[9];
-  friends.append(clip,play);
+  const clips = new Map([
+    [0, ['childhood', 'childhood video']],
+    [8, ['food', 'food video']],
+    [9, ['hug', 'group hug']],
+    [10, ['cat', 'cat video']],
+  ]);
+  const clipObservers = [];
+  let activeClip;
   function stopClip() {
-    clip.pause();
-    clip.classList.remove('playing');
-    play.textContent = '▶';
-    play.setAttribute('aria-label','Play group hug');
+    if (!activeClip) return;
+    const { video, button, label } = activeClip;
+    activeClip = undefined;
+    video.pause();
+    video.classList.remove('playing');
+    button.textContent = '▶';
+    button.setAttribute('aria-label', 'Play ' + label);
   }
-  function playClip() {
-    if(index !== 9) return;
-    if(!clip.src) clip.src = 'assets/memories/hug.mp4';
-    clip.currentTime = 0;
-    clip.play().catch(stopClip);
+  for (const [frame, [file, label]] of clips) {
+    const video = h('video', { muted:'', playsinline:'', preload:'none', 'aria-label':label });
+    video.muted = true;
+    const button = h('button', { type:'button', class:'hug-play', 'aria-label':'Play ' + label }, '▶');
+    video.addEventListener('playing', () => {
+      if (activeClip?.video !== video || index !== frame) return video.pause();
+      video.classList.add('playing');
+    });
+    video.addEventListener('ended', () => {
+      if (activeClip?.video === video) stopClip();
+    });
+    button.onclick = event => {
+      event.stopPropagation();
+      if (index !== frame) return;
+      const playing = activeClip?.video === video;
+      stopClip();
+      if (playing) return;
+      const selection = { video, button, label };
+      activeClip = selection;
+      if (!video.hasAttribute('src')) video.src = 'assets/memories/' + file + '.mp4';
+      if (video.ended) video.currentTime = 0;
+      button.textContent = 'Ⅱ';
+      button.setAttribute('aria-label', 'Pause ' + label);
+      video.play().catch(() => {
+        if (activeClip === selection) stopClip();
+      });
+    };
+    const print = prints[frame];
+    const photo = print.firstElementChild;
+    photo.addEventListener('click', event => {
+      if (index !== frame) return;
+      event.stopPropagation();
+      button.click();
+    });
+    video.addEventListener('click', event => {
+      event.stopPropagation();
+      button.click();
+    });
+    const fitVideo = () => { video.style.height = photo.offsetHeight + 'px'; };
+    const observer = new ResizeObserver(fitVideo);
+    observer.observe(photo);
+    clipObservers.push(observer);
+    print.append(video, button);
   }
-  clip.onplaying = () => {
-    if (index !== 9) return stopClip();
-    clip.classList.add('playing');
-    play.textContent = 'Ⅱ';
-    play.setAttribute('aria-label','Pause group hug');
-  };
-  clip.onended = stopClip;
-  friends.onpointerenter = e => { if(e.pointerType==='mouse' && !reduced) playClip(); };
-  friends.onpointerleave = e => { if(e.pointerType==='mouse') stopClip(); };
-  friends.onclick = () => {
-    if(index!==9) move(9-index);
-    else if(clip.paused) playClip();
-    else stopClip();
-  };
   prints[10].append(h('span',{class:'paw','aria-hidden':'true'},'🐾'));
   const contact = h('a',{href:'../#Contact',class:'album-contact',onclick:e=>e.stopPropagation()},'Get in touch ↗');
   prints.at(-1).querySelector('figcaption').append(contact);
@@ -208,6 +238,7 @@ export function renderMemories(el) {
   panel.albumCleanup=()=>{
     stopClip();
     stopMusic();
+    for (const observer of clipObservers) observer.disconnect();
     resetLights();
     panel.onkeydown=null;
     panel.albumCleanup=null;
