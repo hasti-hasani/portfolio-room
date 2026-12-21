@@ -23,6 +23,7 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 .project-intro { grid-area: intro; }
 .project-details { grid-area: details; }
 .project-header img { grid-area: launch; }
+.project-links { display:flex; flex-wrap:wrap; column-gap:20px; }
 .explore-jump { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
 #interface { scroll-margin-top: 70px; }
 @media (max-width:720px) {
@@ -48,7 +49,8 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <p class='project-subtitle'>Cross-platform Social App</p>
 <small>Product timeline · May 2026 – Present · Remote</small>
 <p>Bilingual social app for discovering and discussing films, TV series, books, and music.</p>
-<a class="explore-jump" href="#interface">Explore the interface ↓</a>
+<div class="project-links"><a class="explore-jump" href="https://comma.cam/">Visit comma.cam ↗</a>
+<a class="explore-jump" href="#interface">Explore the interface ↓</a></div>
 </div>
 <div class="project-details">
 <p>Built and shipped Android and web apps from a shared TypeScript codebase using React Native, Expo, and React Native Web, backed by a Node.js API and MongoDB.</p>
