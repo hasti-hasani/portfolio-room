@@ -135,7 +135,8 @@ for (const item of entries('research', '#Research')) {
   if (item.supervisor) append(copy, 'p', 'Supervisor — ' + item.supervisor);
   append(copy, 'p', item.abstract);
   link(copy, 'DOI', item.doi && (item.doi.startsWith('https://') ? item.doi : 'https://doi.org/' + item.doi));
-  link(copy, 'PDF', item.pdf);
+  link(copy, item.persianPdf ? 'English summary (PDF)' : 'PDF', item.pdf);
+  link(copy, 'Full thesis in Persian (PDF)', item.persianPdf);
   link(copy, 'Read more', item.link);
 }
 

@@ -23,5 +23,16 @@ export const portfolio = {
     }
   ],
   "projects": [],
-  "research": []
+  "research": [
+    {
+      "title": "AI-Assisted Personalized Apparel Design",
+      "authors": "Hasti Hasani",
+      "year": "Winter 2024–25",
+      "status": "Bachelor’s thesis",
+      "abstract": "I developed twelve designs and made one garment for a client, using her measurements to preview my pattern in CLO3D. AI-generated images helped me explore design ideas. After sewing, I tested how accurately virtual try-on and technical drawing tools could reproduce the garment’s cut lines and darts.",
+      "link": "research/Research.html",
+      "pdf": "research/Apparel-Design-English.pdf",
+      "persianPdf": "research/Thesis-Persian.pdf"
+    }
+  ]
 };
