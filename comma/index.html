@@ -28,38 +28,70 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <div>
 <small>UI/UX Design · September–November 2026 · Remote</small>
 <h1>Comma</h1>
-<p>Comma brings films, TV series, books and music together in a bilingual social app for Android and the web.</p>
+<p>Comma is a bilingual social app for discovering, tracking and discussing films, TV series, books and music on Android and the web. Users can recommend titles to friends and invite them to discussions.</p>
 <p>My biggest design challenge was keeping the app easy to use. Someone opening Comma to save a film might later want to find people who love it or start a discussion. How could each of those tasks feel simple on its own?</p>
 <p>Over three months, I worked on the UI and user flows with the product owner, who shared design decisions and developed the app.</p>
-<small>I designed in Figma and used Codex and Claude as AI assistants.</small>
+<small>Personal lists, AI-powered recommendations, taste matching, discussion rooms and private messaging.</small>
 </div>
 <img src="/projects/comma/en-home-light.webp" alt="Comma home screen with the Board and personal lists">
 </header>
-<article>
-<div>
-<h2>What am I watching?</h2>
-<p>The Board gives people a place to see what they’re watching or reading right now. Lists hold the larger collection, where people can rate titles and mark favorites.</p>
-<p>That distinction gives a returning viewer a shortcut. They can pick up a series from the Board without searching through every title they’ve saved.</p>
-<p>The same tasks need to feel familiar in both languages. Compare the placement of labels and controls as the reading direction changes.</p>
+<style>
+.explorer{display:block;background:#f4e8ed;border-radius:24px;padding:clamp(18px,4vw,38px);margin:28px 0;color:#500e29}
+.explorer button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:.55rem .9rem;cursor:pointer}
+.explorer button[aria-pressed=true]{background:#500e29;color:white}
+.screen-controls{display:flex;gap:.55rem;flex-wrap:wrap;margin:0 0 22px}
+.screen-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px}
+.screen-preview img{width:min(100%,270px);justify-self:center;border-radius:20px}
+@media(max-width:580px){.screen-preview{grid-template-columns:1fr}}
+</style>
+<section class="explorer" aria-labelledby="explorer-title">
+<h2 id="explorer-title">Explore the interface</h2>
+<div class="screen-controls" role="group" aria-label="Product screens">
+<button type="button" aria-pressed="true" data-screen="board">Board</button>
+<button type="button" aria-pressed="false" data-screen="lists">Lists · English</button>
+<button type="button" aria-pressed="false" data-screen="persian">Lists · فارسی</button>
+<button type="button" aria-pressed="false" data-screen="labels">Taste labels</button>
+<button type="button" aria-pressed="false" data-screen="rooms">Discussions</button>
 </div>
-<figure>
-<img loading="lazy" src="/projects/comma/en-lists-light.webp" alt="English lists in light mode, arranged left to right">
-<img loading="lazy" src="/projects/comma/lists-dark.webp" alt="Persian lists in dark mode, arranged right to left">
-<figcaption>Personal lists in English and Persian</figcaption>
-</figure>
-</article>
-<article>
-<div>
-<h2>Who else likes this?</h2>
-<p>Marking favorites also helps people find others with similar interests. Comma suggests taste labels based on favorites, and users choose which ones describe them. In People, shared favorites give them a reason to connect.</p>
-<p>Starting a discussion involves a different set of decisions. The room creator chooses text or voice, sets a participant limit and defines who can join. Keeping those choices together leaves the list screen focused on titles.</p>
+<div class="screen-preview">
+<div aria-live="polite"><h3>Board</h3><p>The Board surfaces media in progress across the four categories.</p></div>
+<img src="/projects/comma/en-home-light.webp" data-asset="board" alt="Comma home screen with the Board and category lists">
 </div>
-<figure>
-<img loading="lazy" src="/projects/comma/en-label-light.webp" alt="Choosing a label to describe personal taste">
-<img loading="lazy" src="/projects/comma/en-create-light.webp" alt="Discussion room creation controls">
-<figcaption>Choosing taste labels and setting up a discussion</figcaption>
-</figure>
+<div hidden>
+<img src="/projects/comma/en-lists-light.webp" data-asset="lists" alt="English LTR lists in light mode">
+<img src="/projects/comma/lists-dark.webp" data-asset="persian" alt="Persian RTL lists in dark mode">
+<img src="/projects/comma/en-label-light.webp" data-asset="labels" alt="Taste label selection">
+<img src="/projects/comma/en-create-light.webp" data-asset="rooms" alt="Discussion room setup and entry rules">
+</div>
+</section>
+<article>
+<div><h2>Designing across platforms</h2><p>The shared design system supports Android and web, Persian RTL and English LTR layouts, and light and dark themes. The interactive previews show how categories, list content and controls read in both directions.</p><p>I collaborated with the product owner on UI and user flows across the app over three months. I used Figma for design and Codex and Claude as AI assistants. The product owner also contributed to design and led development.</p></div>
+<div><h2>Technical architecture</h2><p>Comma ships Android and web clients from a shared TypeScript codebase using React Native, Expo and React Native Web. A Node.js API and MongoDB support the clients. GitHub Actions runs automated checks and tests.</p></div>
 </article>
+<script>
+const explorer = document.querySelector('.explorer');
+const controls = [...explorer.querySelectorAll('[data-screen]')];
+const assets = new Map([...explorer.querySelectorAll('[data-asset]')].map(image => [
+  image.dataset.asset, { src: image.src, alt: image.alt }
+]));
+const preview = explorer.querySelector('.screen-preview');
+const screenNotes = {
+  board: 'The Board surfaces media in progress across the four categories.',
+  lists: 'Category-specific lists group saved titles and expose ratings and favorites in an English LTR layout.',
+  persian: 'The Persian view shows the same list workflow in RTL with the dark theme applied.',
+  labels: 'The first ten favorites in a category inform suggested taste labels. The selected label appears on the profile and can help match people with similar tastes.',
+  rooms: 'Room setup exposes participation rules and capacity. Users can preview room details before joining text or voice discussions.'
+};
+for (const control of controls) {
+  control.addEventListener('click', () => {
+    const key = control.dataset.screen;
+    for (const button of controls) button.setAttribute('aria-pressed', String(button === control));
+    preview.querySelector('h3').textContent = control.textContent;
+    preview.querySelector('p').textContent = screenNotes[key];
+    Object.assign(preview.querySelector('img'), assets.get(key));
+  });
+}
+</script>
 <aside><a href="../#Projects">← Back to projects</a><small>Product screenshots from <a href="https://comma.cam/?lang=en&amp;theme=light">Comma ↗</a></small></aside>
 </main>
 </body>
