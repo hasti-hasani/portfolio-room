@@ -27,7 +27,7 @@ export const portfolio = {
     {
       "title": "AI-Assisted Personalized Apparel Design",
       "year": "Winter 2024–25",
-      "detailPage": "research/Research.html"
+      "detailPage": "research/"
     }
   ]
 };
