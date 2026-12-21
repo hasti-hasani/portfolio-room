@@ -238,6 +238,8 @@ hasti-hollyhock:focus-visible { outline: 2px solid #500d29; outline-offset: 3px;
   gap: clamp(16px, 2vw, 32px);
   margin-top: 30px;
 }
+a.project-card { text-decoration: none; }
+.project-cover img[src$="en-home-light.webp"] { object-position: center 12%; }
 .project-card {
   display: flow-root;
   align-self: start;

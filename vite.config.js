@@ -10,6 +10,7 @@ export default defineConfig({
     assetsInlineLimit: 0,   // keep fonts as cacheable files
     rollupOptions: {
       input: {
+        comma: fileURLToPath(new URL('./comma/index.html', import.meta.url)),
         research: fileURLToPath(new URL('./research/index.html', import.meta.url)),
         portfolio: fileURLToPath(new URL('./index.html', import.meta.url)),
         studio: fileURLToPath(new URL('./studio/index.html', import.meta.url)),

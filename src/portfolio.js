@@ -109,9 +109,14 @@ function showProject(item) {
 }
 
 for (const item of projects) {
-  const card = document.createElement('button');
+  const card = document.createElement(item.detailPage ? 'a' : 'button');
   card.className = 'project-card';
-  card.setAttribute('aria-haspopup', 'dialog');
+  if (item.detailPage) {
+    card.href = item.detailPage;
+  } else {
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.addEventListener('click', () => showProject(item));
+  }
   const cover = document.createElement('span');
   cover.className = 'project-cover';
   card.append(cover);
@@ -124,7 +129,6 @@ for (const item of projects) {
   if (item.summary || item.description) {
     append(card, 'span', item.summary || item.description).className = 'project-caption';
   }
-  card.addEventListener('click', () => showProject(item));
   grid.append(card);
 }
 

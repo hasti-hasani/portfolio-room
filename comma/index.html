@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comma · UI/UX Design | Hasti Hasani</title>
+<link rel="stylesheet" href="/src/portfolio.css">
+<style>
+main{max-width:960px;padding:clamp(30px,6vw,80px) 0}
+header,article{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:42px 0;border-bottom:1px solid var(--rule)}
+header{grid-template-columns:1.6fr 1fr;padding-top:0}
+main h1{font:600 clamp(3rem,8vw,6rem)/1 'DM Sans',sans-serif;letter-spacing:-.065em;margin:14px 0}
+main h2{font:italic 400 clamp(2rem,4vw,3rem)/1.1 var(--editorial);letter-spacing:-.035em;margin:0 0 18px}
+main p{font-size:1.06rem;line-height:1.65;color:#35212c;margin:14px 0}
+main small,figcaption{color:#745659;font-size:.91rem;line-height:1.5}
+figure{display:flex;gap:4%;margin:0;align-items:center;flex-wrap:wrap}
+figure img{width:48%;border-radius:14px;border:1px solid var(--rule)}
+header img{width:100%;max-width:275px;justify-self:center;border-radius:22px}
+figcaption{margin-top:14px}
+aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+@media(max-width:720px){header,article{grid-template-columns:1fr;gap:22px;padding-bottom:28px}header img{max-width:220px}}
+</style>
+</head>
+<body>
+<nav aria-label="Portfolio"><a href="../#About">About</a><a href="../#Projects">Projects</a><a href="../#Research">Research</a><a href="../#Contact">Contact</a></nav>
+<main>
+<header>
+<div>
+<small>UI/UX Design · September–November 2026 · Remote</small>
+<h1>Comma</h1>
+<p>Comma brings films, TV series, books and music together in a bilingual social app for Android and the web.</p>
+<p>My biggest design challenge was keeping the app easy to use. Someone opening Comma to save a film might later want to find people who love it or start a discussion. How could each of those tasks feel simple on its own?</p>
+<p>Over three months, I worked on the UI and user flows with the product owner, who shared design decisions and developed the app.</p>
+<small>I designed in Figma and used Codex and Claude as AI assistants.</small>
+</div>
+<img src="/projects/comma/en-home-light.webp" alt="Comma home screen with the Board and personal lists">
+</header>
+<article>
+<div>
+<h2>What am I watching?</h2>
+<p>The Board gives people a place to see what they’re watching or reading right now. Lists hold the larger collection, where people can rate titles and mark favorites.</p>
+<p>That distinction gives a returning viewer a shortcut. They can pick up a series from the Board without searching through every title they’ve saved.</p>
+<p>The same tasks need to feel familiar in both languages. Compare the placement of labels and controls as the reading direction changes.</p>
+</div>
+<figure>
+<img loading="lazy" src="/projects/comma/en-lists-light.webp" alt="English lists in light mode, arranged left to right">
+<img loading="lazy" src="/projects/comma/lists-dark.webp" alt="Persian lists in dark mode, arranged right to left">
+<figcaption>Personal lists in English and Persian</figcaption>
+</figure>
+</article>
+<article>
+<div>
+<h2>Who else likes this?</h2>
+<p>Marking favorites also helps people find others with similar interests. Comma suggests taste labels based on favorites, and users choose which ones describe them. In People, shared favorites give them a reason to connect.</p>
+<p>Starting a discussion involves a different set of decisions. The room creator chooses text or voice, sets a participant limit and defines who can join. Keeping those choices together leaves the list screen focused on titles.</p>
+</div>
+<figure>
+<img loading="lazy" src="/projects/comma/en-label-light.webp" alt="Choosing a label to describe personal taste">
+<img loading="lazy" src="/projects/comma/en-create-light.webp" alt="Discussion room creation controls">
+<figcaption>Choosing taste labels and setting up a discussion</figcaption>
+</figure>
+</article>
+<aside><a href="../#Projects">← Back to projects</a><small>Product screenshots from <a href="https://comma.cam/?lang=en&amp;theme=light">Comma ↗</a></small></aside>
+</main>
+</body>
+</html>

@@ -22,7 +22,16 @@ export const portfolio = {
       "university": "National University of Skill (دانشگاه ملی مهارت)"
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "title": "Comma",
+      "category": "UI/UX Design",
+      "year": "2026",
+      "summary": "A bilingual social app for films, series, books and music.",
+      "thumbnail": { "src": "projects/comma/en-home-light.webp", "alt": "Comma’s lists and activity board" },
+      "detailPage": "comma/"
+    }
+  ],
   "research": [
     {
       "title": "AI-Assisted Personalized Apparel Design",
