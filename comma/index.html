@@ -54,7 +54,6 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <h2 id="explorer-title">Explore the interface</h2>
 <div class="screen-controls" role="group" aria-label="Product screens">
 <button type="button" aria-pressed="true" data-screen="board">Board</button>
-<button type="button" aria-pressed="false" data-screen="splash">App launch</button>
 <button type="button" aria-pressed="false" data-screen="lists">Movie list</button>
 <button type="button" aria-pressed="false" data-screen="people">People</button>
 <button type="button" aria-pressed="false" data-screen="profile">Profile</button>
@@ -67,7 +66,6 @@ aside{padding:28px 0;display:flex;justify-content:space-between;flex-wrap:wrap;g
 <img src="/projects/comma/en-home-light.webp" data-asset="board" alt="Comma home screen with the Board and category lists">
 </div>
 <div hidden>
-<img src="/projects/comma/splash.jpg" data-asset="splash" alt="App launch screen in Comma">
 <img src="/projects/comma/lists.jpg" data-asset="lists" alt="Movie list screen in Comma">
 <img src="/projects/comma/people.jpg" data-asset="people" alt="People screen in Comma">
 <img src="/projects/comma/profile.jpg" data-asset="profile" alt="Profile screen in Comma">
@@ -86,7 +84,6 @@ const assets = new Map([...explorer.querySelectorAll('[data-asset]')].map(image 
 const preview = explorer.querySelector('.screen-preview');
 const screenNotes = {
   board: 'The Board surfaces media in progress across the four categories.',
-  splash: 'The launch screen introduces the Comma brand.',
   lists: 'Filter movies by watch status or view favorites.',
   people: 'Matches require two shared favorites or one shared taste label.',
   profile: 'The profile brings favorites, discussions and the Board together.',
