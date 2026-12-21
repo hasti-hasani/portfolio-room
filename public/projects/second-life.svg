@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<rect width="320" height="320" fill="#e5efe6"/>
+<defs>
+<path id="tee" d="M3.6 0.6 L0.4 2.6 L1.7 5.2 L3 4.6 L3 11.6 L9 11.6 L9 4.6 L10.3 5.2 L11.6 2.6 L8.4 0.6 Q6 2.3 3.6 0.6 Z" stroke-width=".9" stroke-linejoin="round"/>
+<g id="five"><use href="#tee" x="0"/><use href="#tee" x="14.8"/><use href="#tee" x="29.6"/><use href="#tee" x="44.400000000000006"/><use href="#tee" x="59.2"/></g>
+<g id="row"><use href="#five"/><use href="#five" x="74"/></g>
+</defs>
+<g transform="translate(50 46)" stroke="#4f4e4a" stroke-width="2" fill="none" stroke-linecap="round">
+<path d="M110 34 V20 C110 14 104 10 99 12 C94 14 93 20 97 23"/>
+<path d="M110 32 C86 34 46 44 24 64 L24 228 Q24 242 40 242 L180 242 Q196 242 196 228 L196 64 C174 44 134 34 110 32 Z" fill="#fdfdfa"/>
+<path d="M186 70 L186 228" stroke="#cfcdc2" stroke-dasharray="2 3"/>
+<rect x="182.5" y="68" width="7" height="11" rx="1.5" fill="#ebe9e1"/>
+<g transform="translate(33 80)" stroke="#93928a">
+<use href="#row" y="0.0"/>
+<use href="#row" y="14.8"/>
+<use href="#row" y="29.6"/>
+<use href="#row" y="44.4"/>
+<use href="#row" y="59.2"/>
+<use href="#row" y="74.0"/>
+<use href="#row" y="88.8"/>
+<use href="#five" x="74" y="103.6"/>
+<g fill="#5BA67A" stroke="#539b71">
+<use href="#five" y="103.6"/>
+<use href="#row" y="118.4"/>
+<use href="#row" y="133.2"/>
+</g></g></g></svg>

@@ -7,47 +7,31 @@
 // - CLO3D: File > Export > glTF (.glb). Keep each file under ~15 MB.
 // ------------------------------------------------------------
 
+import { portfolio } from './content/portfolio.js';
+
 export default {
   owner: "Hasti Hasani",
   tagline: "Fashion designer · HCI & AI",
 
   // The computer on the desk
-  projects: [
-    {
-      title: "Style Discovery",
-      year: "2026",
-      summary: "An HCI case study on helping people discover their personal style. (Placeholder — replace with your summary.)",
-      tags: ["HCI", "AI", "UX research"],
-      link: "",
-      image: "",
-    },
-    {
-      title: "Project two",
-      year: "2025",
-      summary: "One or two sentences about the problem, your role, and the outcome.",
-      tags: ["Interaction design"],
-      link: "",
-      image: "",
-    },
-  ],
+  projects: portfolio.projects.map(project => ({
+    title: project.title,
+    year: project.year,
+    summary: project.summary,
+    tags: [project.category],
+    link: '../' + project.detailPage,
+    image: '../' + project.thumbnail.src,
+    linkText: project.category === 'Interactive data story' ? 'Explore the story' : 'View case study',
+  })),
 
   // The bookshelf
-  articles: [
-    {
-      title: "Article on garment recycling",
-      venue: "Journal / blog name",
-      year: "2026",
-      summary: "One sentence about what the article found.",
-      link: "",
-    },
-    {
-      title: "Second article",
-      venue: "Medium",
-      year: "2025",
-      summary: "",
-      link: "",
-    },
-  ],
+  articles: portfolio.research.map(article => ({
+    title: article.title,
+    year: article.year,
+    venue: article.status || 'Bachelor’s thesis',
+    summary: article.supervisor ? 'Supervisor — ' + article.supervisor : article.authors,
+    link: '../' + article.detailPage,
+  })),
 
   // The books you see on the shelves (decoration only — the articles above are what opens).
   // One list per shelf, top to bottom: "Title | Author". Add, remove or reorder freely.

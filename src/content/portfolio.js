@@ -30,9 +30,24 @@ export const portfolio = {
       "summary": "A bilingual social app for films, series, books and music.",
       "thumbnail": { "src": "projects/comma/splash.jpg", "alt": "Comma launch screen" },
       "detailPage": "comma/"
+    },
+    {
+      "title": "Designed for a Second Life",
+      "category": "Interactive data story",
+      "year": "2026",
+      "summary": "Explore how design choices affect whether 16,464 discarded garments can be recycled into new fibre.",
+      "thumbnail": { "src": "projects/second-life.svg", "alt": "A garment bag with 25 of 100 shirts highlighted in green" },
+      "detailPage": "research/second-life.html"
     }
   ],
   "research": [
+    {
+      "title": "Designed for a Second Life",
+      "authors": "Hasti Hasani",
+      "year": "December 2026",
+      "status": "In progress…",
+      "detailPage": "second-life/"
+    },
     {
       "title": "AI-Assisted Personalized Apparel Design",
       "authors": "Hasti Hasani",

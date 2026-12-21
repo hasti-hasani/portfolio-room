@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Designed for a Second Life</title>
+<meta name="description" content="A scroll story: why only 1 in 4 discarded garments in Norway could be recycled as they are, and what designers could change.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<script>
+  // Apply the saved light/dark choice before first paint (avoids a flash of the wrong theme)
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* Layout: one reading column (about 66 characters) that opens to a wider chart column
+   for figures; each scene is a band separated by a stitched seam. The garment bag is the
+   thread: full at the start, emptied by the tests, refilled by redesign. Care-label tags
+   carry the blockers. Chart colours and marks are the article's fixed meanings. */
+
+/* ---------- Tokens and themes ---------- */
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --page: #f6f6f2;
+  --surface: #fdfdfa;
+  --ink: #161614;
+  --ink-2: #4f4e4a;
+  --muted: #716f69;     /* small text: 4.6:1 on the page (WCAG 1.4.3) */
+  --grid: #e3e2da;
+  --axis: #c3c2b7;
+  --tag: #ebe9e1;
+  --seam: #cfcdc2;
+  --c-ready: #5BA67A;   /* sage = ready */
+  --c-today: #8e8d85;   /* grey = today; 3:1 on the page (WCAG 1.4.11) */
+  --line: #93928a;      /* outlines that carry meaning (empty garment icons, baselines): 3:1 */
+  --c-ready-line: #539b71;  /* outline of sage garment icons: 3:1 on the bag */
+  --c-trims: #C9805F;   /* clay */
+  --c-label: #9A7FCB;   /* mauve, estimate = dashed */
+  --c-fabric: #6491D2;  /* slate blue */
+  --c-layer: #AE8E3B;   /* ochre */
+  --c-print: #C67896;   /* dusty rose, always hatched */
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --col: 41rem;
+  --wide: 62rem;
+  --nav-h: 3rem;
+  --stick: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 0.9rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #10100f; --surface: #1a1a18; --ink: #f0efea; --ink-2: #c4c2b9; --muted: #8f8d86;
+    --grid: #2c2c29; --axis: #46453f; --tag: #262622; --seam: #3a3934; --c-today: #62615d;
+    --line: #686762; --c-ready-line: #5BA67A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #10100f; --surface: #1a1a18; --ink: #f0efea; --ink-2: #c4c2b9; --muted: #8f8d86;
+  --grid: #2c2c29; --axis: #46453f; --tag: #262622; --seam: #3a3934; --c-today: #62615d;
+  --line: #686762; --c-ready-line: #5BA67A;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 25; background: var(--page); }
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+.col { max-width: var(--col); margin-inline: auto; }
+.wide { max-width: var(--wide); margin-inline: auto; }
+.flush { margin-inline: 0; }  /* a reading-width block aligned left inside a wide scene */
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); font-weight: 780; font-stretch: 82%; line-height: 0.98; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.7rem, 4.4vw, 2.4rem); font-weight: 720; font-stretch: 86%; line-height: 1.08; }
+h3 { font-size: 1.15rem; font-weight: 680; font-stretch: 90%; line-height: 1.25; }
+p { margin: 0; }
+.prose { display: grid; gap: 1rem; }
+.lede { font-size: 1.3rem; line-height: 1.5; }
+.eyebrow {
+  font-family: var(--f-display); font-stretch: 100%; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink-2);
+}
+.small { font-size: 0.92rem; color: var(--ink-2); line-height: 1.5; }
+.num { font-family: var(--f-display); font-stretch: 100%; font-variant-numeric: tabular-nums; font-variant-numeric: tabular-nums; }
+b, strong { font-weight: 600; }
+.small b, figcaption b, .caption b { color: var(--ink); }  /* key numbers stand out in grey small text */
+a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+header[id], section[id] { scroll-margin-top: calc(var(--nav-h) + 0.5rem); }
+
+/* ---------- Chapter bar: where the reader is in the story ---------- */
+.chapters {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; align-items: center;
+  height: var(--nav-h); gap: 1rem;
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--page); background: color-mix(in srgb, var(--page) 86%, transparent); border-bottom: 1px solid var(--grid);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);  /* page shows softly through */
+  transition: box-shadow 0.3s;
+}
+.chapters.scrolled { box-shadow: 0 6px 18px -12px rgb(0 0 0 / 0.25); }
+.ch-scroll { position: relative; flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
+.ch-scroll::-webkit-scrollbar { display: none; }
+.ch-in { display: flex; gap: 0.2rem; margin-inline: auto; }
+.chapters a {
+  font-family: var(--f-display); font-stretch: 100%; font-size: 0.88rem; font-weight: 550; white-space: nowrap;
+  color: var(--muted); text-decoration: none; padding: 0.32rem 0.7rem; border-radius: 999px;
+  transition: color 0.2s, background-color 0.2s;
+}
+.chapters a:hover { color: var(--ink); background: var(--surface); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.chapters a[aria-current="true"] { color: var(--ink); background: var(--grid); background: color-mix(in srgb, var(--ink) 10%, transparent); font-weight: 650; }  /* the chapter in view */
+/* the story title fades in on the left once the big title has scrolled away (wide screens only) */
+.chapters .nav-title {
+  flex: none; font-family: var(--f-display); font-stretch: 88%; font-size: 0.98rem; font-weight: 750; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0; border-radius: 0; opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+}
+.chapters .nav-title:hover { background: none; }
+.nav-title svg { width: 1.15rem; height: 1.05rem; fill: none; stroke: var(--c-ready); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.chapters.scrolled .nav-title { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 1100px) { .chapters .nav-title { display: none; } }
+/* phones: soft edges hint that the chapter list scrolls sideways */
+@media (max-width: 760px) {
+  .ch-scroll { -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.2rem, #000 calc(100% - 1.6rem), transparent);
+               mask-image: linear-gradient(90deg, transparent, #000 1.2rem, #000 calc(100% - 1.6rem), transparent); }
+  .ch-in { padding-inline: 0.8rem; }
+}
+/* round sun / moon button */
+.theme-btn {
+  flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center;
+  color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 50%; cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.theme-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn:hover { border-color: var(--ink); background: var(--surface); }
+/* reading progress along the bottom edge of the bar */
+.nav-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
+.nav-progress i { display: block; height: 100%; width: 100%; background: var(--c-ready); transform-origin: 0 50%; transform: scaleX(0); }
+.theme-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Scenes and the seam between them */
+.scene { padding-block: clamp(3.5rem, 9vw, 6rem); display: grid; gap: 2rem; }
+.scene + .scene { border-top: 1.5px dashed var(--seam); }
+.scene-head { display: grid; gap: 0.7rem; }
+
+/* Care-label tag; a mark in front says pass (✓), fail (×) or "depends" (?) */
+.tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.tag {
+  font-family: var(--f-display); font-stretch: 100%; font-size: 0.86rem; font-weight: 600;
+  background: var(--tag); color: var(--ink); padding: 0.28rem 0.55rem 0.28rem 0.7rem;
+  border-left: 3px solid var(--c, var(--muted)); line-height: 1.3;
+}
+.tag.ok { --c: var(--c-ready); }
+.tag.trims { --c: var(--c-trims); } .tag.label { --c: var(--c-label); } .tag.fabric { --c: var(--c-fabric); }
+.tag.layer { --c: var(--c-layer); } .tag.print { --c: var(--c-print); }
+.tag.ok::before { content: "\2713\00a0"; }
+.tag.no::before { content: "\00d7\00a0"; }
+.tag.maybe::before { content: "?\00a0"; }
+
+/* The garment bag of 100 garment icons (1 icon = 1%) */
+.hero { padding-block: clamp(3rem, 8vw, 5.5rem) clamp(3rem, 8vw, 5rem); display: grid; gap: 2.4rem; }
+.hero-top { display: grid; gap: 1.2rem; }
+.bags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 3rem); max-width: 41rem; }
+.bag { display: grid; gap: 0.6rem; justify-items: center; text-align: center; min-width: 0; }
+.bag svg { width: 100%; max-width: 19rem; height: auto; overflow: visible; }
+.bag-cap { font-family: var(--f-display); font-stretch: 85%; font-size: 1.05rem; font-weight: 650; }
+.bag-cap .num { font-weight: 500; }
+.bag-body { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; }
+.bag-hook { fill: none; stroke: var(--ink-2); stroke-width: 2.2; stroke-linecap: round; }
+.bag-zip { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 2.4; fill: none; }
+.bag-pull { fill: var(--muted); }
+.sq { fill: var(--surface); stroke: var(--line); stroke-width: 0.9; stroke-linejoin: round; transition: fill 0.25s ease, stroke 0.25s ease; }
+.tee-ic { width: 1.05rem; height: 1.05rem; flex: none; overflow: visible; }  /* legend swatch: one garment icon */
+.sq.on { fill: var(--c-ready); stroke: var(--c-ready-line); }
+.sq.in { fill: var(--c-today); stroke: var(--c-today); }
+.sq.cond { stroke: var(--c-ready-line); }
+svg[data-bag] .sq { cursor: pointer; }  /* bag T-shirts open a tag; legend icons do not */
+.sq.hot { stroke: var(--ink); stroke-width: 1.8; }  /* the T-shirt the tag points at */
+.bag-hit { fill: transparent; }
+.model .bag-body { stroke-dasharray: 6 4; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.88rem; color: var(--ink-2); font-family: var(--f-body); }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sw { width: 0.9rem; height: 0.9rem; display: inline-block; flex: none; background: var(--c); border: 1.5px solid var(--c); }
+.sw.empty { background: var(--surface); border-color: var(--line); }
+.sw.model { background: var(--surface); border: 1.5px dashed var(--ink-2); }
+.sw.hatch { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 5px); }
+.sw.dash { background: var(--surface); background: color-mix(in srgb, var(--c) 40%, var(--surface)); border-style: dashed; }
+.sw.light { background: var(--surface); background: color-mix(in srgb, var(--c) 42%, var(--surface)); }
+
+/* Figure frame */
+figure { margin: 0; display: grid; gap: 1rem; min-width: 0; }
+figcaption, .caption { font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; max-width: var(--col); }
+details { font-size: 0.92rem; min-width: 0; max-width: 100%; }
+summary { cursor: pointer; font-family: var(--f-display); font-stretch: 100%; font-size: 0.86rem; font-weight: 500; color: var(--muted); width: max-content; max-width: 100%; text-decoration: underline; text-decoration-color: var(--seam); text-underline-offset: 3px; }
+summary:hover { color: var(--ink); }
+summary::marker { font-size: 0.75em; }  /* quiet link: closed by default */
+.tbl-wrap {
+  overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; margin-top: 0.8rem;
+  /* shadows at an edge that has more table behind it (they scroll away when you reach the end) */
+  background:
+    linear-gradient(to right, var(--page) 30%, transparent) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--page) 30%, transparent) right / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent) left / 0.7rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent) right / 0.7rem 100% no-repeat scroll;
+}
+table { border-collapse: collapse; font-family: var(--f-display); font-stretch: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { padding: 0.35rem 0.7rem; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.86rem; }
+td.r { text-align: right; white-space: nowrap; }
+th.r { text-align: right; white-space: nowrap; }  /* short titles, one line */
+td:first-child { white-space: nowrap; }
+.tbl-wrap th:first-child, .tbl-wrap td:first-child { position: -webkit-sticky; position: sticky; left: 0; z-index: 1; background: var(--page); }  /* the row name stays when you scroll sideways */
+th { vertical-align: bottom; }
+.tnote { margin-top: 0.5rem; font-size: 0.82rem; color: var(--ink-2); }
+.hint { font-family: var(--f-display); font-stretch: 100%; font-size: 0.9rem; font-weight: 500; color: var(--ink-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.question { font-family: var(--f-display); font-stretch: 85%; font-size: clamp(1.2rem, 2.6vw, 1.45rem); font-weight: 560; line-height: 1.3; color: var(--ink-2); text-wrap: balance; }
+.axis .unit { color: var(--muted); }
+/* Scene 5, chart 2: all garments as one bar of 100, by how many tests they fail */
+.ov { display: grid; gap: 1rem; }
+.ov-barwrap { position: relative; padding-top: 2.6rem; }
+.ov-bracket {  /* marks the "fail just one test" part of the bar */
+  position: absolute; top: 1.7rem; height: 0.7rem; border: 2px solid var(--ink); border-bottom: none; border-radius: 2px 2px 0 0;
+}
+.ov-bracket span {
+  position: absolute; bottom: calc(100% + 0.25rem); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--f-display); font-stretch: 100%; font-size: 0.92rem; font-weight: 700;
+}
+.ov-bar { display: flex; height: 2.4rem; }
+.ov-seg { height: 100%; flex: none; box-sizing: border-box; background: var(--c); transition: filter 0.2s; }
+.ov-seg + .ov-seg { border-left: 2px solid var(--page); }
+.ov-seg.three { background: var(--c-today); background: repeating-linear-gradient(45deg, var(--c-today) 0 3px, color-mix(in srgb, var(--c-today) 55%, var(--surface)) 3px 6px); }
+.ov-seg.hov:hover { filter: brightness(1.12); }
+.ov-legend { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.ov-legend li { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; }
+.ov-legend .sw { width: 0.9rem; height: 0.9rem; align-self: center; }
+.ov-legend .nm { font-family: var(--f-display); font-stretch: 100%; font-size: 1rem; font-weight: 600; }
+.ov-legend .pc { font-family: var(--f-display); font-stretch: 100%; font-size: 1.1rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ov-legend .sub { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.88rem; color: var(--ink-2); }
+.ov-legend .sub span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.ov-legend .sw.three { background: var(--c-today); background: repeating-linear-gradient(45deg, var(--c-today) 0 2px, color-mix(in srgb, var(--c-today) 55%, var(--surface)) 2px 4px); border-color: var(--c-today); }
+.dot { display: inline-block; width: 0.62rem; height: 0.62rem; border-radius: 50%; background: var(--c); margin-right: 0.3rem; vertical-align: 0.02em; }
+.fig-gap { margin-top: 2.2rem; }
+
+/* Bar rows (shared by all bar charts) */
+.bars { display: grid; gap: 0.38rem; }
+.bar-row { display: grid; grid-template-columns: var(--lw, 11rem) minmax(0, 1fr) var(--vw, 7.5rem); align-items: center; gap: 0.8rem; }
+.bar-row .lab { font-size: 0.92rem; line-height: 1.25; min-width: 0; }
+.bar-row .lab small { display: block; color: var(--muted); font-family: var(--f-display); font-stretch: 100%; font-size: 0.8rem; }
+.bar-row .val { font-family: var(--f-display); font-stretch: 100%; font-variant-numeric: tabular-nums; font-size: 0.82rem; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.bar-row.ref .lab { font-weight: 600; }
+.track { position: relative; height: 1.05rem; background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 20% 100%, transparent; border-left: 1px solid var(--line); display: flex; }
+.seg { height: 100%; flex: none; background: var(--c); box-sizing: border-box; }
+.seg.today { background: var(--c-today); }
+.seg.hatch { background: repeating-linear-gradient(45deg, var(--c) 0 3px, transparent 3px 6px); border: 1.5px solid var(--c); }
+.seg.dash { background: var(--surface); background: color-mix(in srgb, var(--c) 40%, var(--surface)); border: 1.5px dashed var(--c); }
+.seg.light { background: var(--surface); background: color-mix(in srgb, var(--c) 42%, var(--surface)); border: 1.5px solid var(--c); }
+.seg + .seg { border-left: 2px solid var(--page); }  /* gap between stacked parts */
+.axis { display: grid; grid-template-columns: var(--lw, 11rem) minmax(0, 1fr) var(--vw, 7.5rem); gap: 0.8rem; font-family: var(--f-display); font-stretch: 100%; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.axis .ticks { position: relative; height: 1rem; }
+.axis .ticks span { position: absolute; transform: translateX(-50%); }
+.axis .ticks span:first-child { transform: none; }
+.axis .ticks span:last-child { transform: translateX(-100%); }
+.hov { cursor: default; }
+.hov:hover .track { outline: 1px solid var(--axis); outline-offset: 2px; }
+/* A note written on the chart, under the bar it points to */
+/* Outline of one of the three garments, marking its row */
+.gi { display: inline-block; width: 1.15em; height: 1.05em; vertical-align: -0.18em; margin-right: 0.45em; flex: none; }
+/* garment names stay on one line (icon + name) */
+.lvr-row .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gi path { fill: none; stroke: var(--ink-2); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Hang tag: the page's one tooltip (exact values on hover, tap on touch). A paper clothing tag
+   on a string. The outer box carries the outline/shadow (a filter), the inner card is cut to shape. */
+.hangtag {
+  position: fixed; z-index: 31; pointer-events: none;
+  filter: drop-shadow(0 0 0.6px var(--ink-2)) drop-shadow(0 4px 8px rgb(0 0 0 / 0.14));
+}
+.ht-card {
+  display: grid; gap: 0.1rem; min-width: 9.5rem; max-width: min(19rem, calc(100vw - 16px));
+  font-variant-numeric: tabular-nums;
+  padding: 0.55rem 0.85rem 0.6rem 1.7rem;
+  background: var(--surface); color: var(--ink);
+  font-family: var(--f-display); font-stretch: 100%;
+  clip-path: polygon(0.95rem 0, 100% 0, 100% 100%, 0.95rem 100%, 0 50%);
+  position: relative;
+}
+.ht-card::before {  /* the punched hole the string goes through */
+  content: ""; position: absolute; left: 0.5rem; top: 50%; width: 0.42rem; height: 0.42rem; margin-top: -0.21rem;
+  border-radius: 50%; background: var(--page); box-shadow: inset 0 0 0 1px var(--ink-2);
+}
+.hangtag.flip .ht-card { padding: 0.55rem 1.7rem 0.6rem 0.85rem; clip-path: polygon(0 0, calc(100% - 0.95rem) 0, 100% 50%, calc(100% - 0.95rem) 100%, 0 100%); }
+.hangtag.flip .ht-card::before { left: auto; right: 0.5rem; }
+.ht-big { display: flex; align-items: center; gap: 0.4rem; font-size: 1.5rem; font-weight: 750; line-height: 1.05; }
+.ht-big svg { width: 1.25rem; height: 1.25rem; overflow: visible; }
+.ht-unit { font-size: 0.92rem; font-weight: 500; color: var(--ink-2); line-height: 1.25; }
+.ht-state { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dashed var(--seam); font-size: 0.92rem; font-weight: 600; line-height: 1.25; }
+.ht-state.ok::before { content: "\2713\00a0"; color: var(--c-ready-line); }
+.ht-state.no::before { content: "\00d7\00a0"; color: var(--muted); }
+.ht-state.maybe::before { content: "?\00a0"; color: var(--c-ready-line); }
+/* chart tags: title, value lines, note */
+.ht-title { font-size: 1.02rem; font-weight: 700; line-height: 1.25; margin-bottom: 0.15rem; }
+.ht-line { font-size: 0.9rem; font-weight: 500; line-height: 1.35; }
+.ht-foot { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dashed var(--seam); font-size: 0.86rem; color: var(--ink-2); line-height: 1.3; }
+.hangstring { position: fixed; z-index: 30; height: 0; border-top: 1.2px solid var(--ink-2); transform-origin: 0 0; pointer-events: none; }
+
+/* Scene 3: three garments */
+.garments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.garment { display: grid; gap: 0.8rem; align-content: start; min-width: 0; }
+.gpic {  /* drawing until the dataset photos arrive */
+  aspect-ratio: 16 / 10; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--grid);
+}
+.gpic svg { width: 34%; height: auto; }
+@supports not (aspect-ratio: 1) { .gpic { height: 11rem; } }  /* Safari before 15 */
+.gpic svg path { fill: none; stroke: var(--ink-2); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.verdict {
+  justify-self: start; font-family: var(--f-display); font-stretch: 100%; font-size: 0.92rem; font-weight: 650;
+  padding: 0.25rem 0.65rem; border-left: 3px solid var(--c); background: var(--surface); background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.verdict.ok { --c: var(--c-ready); }
+.verdict.near { --c: var(--c-trims); }
+.verdict.hard { --c: var(--muted); }
+.gchecks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; font-family: var(--f-display); font-stretch: 100%; font-size: 0.95rem; }
+.gchecks li { display: flex; align-items: center; gap: 0.5rem; }
+.gchecks li.no { font-weight: 600; }
+.gchecks li em { font-style: normal; font-weight: 500; color: var(--ink-2); margin-left: -0.5rem; }  /* sits right after the test name */
+.gchecks li em::before { content: ": "; }
+.gchecks .mk {  /* a round mark in the test's colour: tick = passes, cross = fails */
+  width: 1.15rem; height: 1.15rem; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 0.72rem; font-weight: 800; line-height: 1;
+}
+.gchecks li.ok .mk { border: 1.5px solid var(--c-ready-line); color: var(--c-ready-line); }
+.gchecks li.ok .mk::before { content: "\2713"; }
+.gchecks li.no .mk { background: var(--c); color: #fff; }
+.gchecks li.no .mk::before { content: "\00d7"; font-size: 0.95rem; }
+.gnote { font-size: 0.88rem; color: var(--ink-2); line-height: 1.4; margin-top: 0.1rem; }
+
+/* Scene 4: the bag empties test by test */
+/* Scrollytelling (Tests and Levers): a sticky stage beside cards that scroll past */
+.scrolly { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); margin-top: 1rem; }
+.sc-stage {
+  /* Stops with its middle at the middle of the screen (--sc-half = half its height, set by the
+     script). The Start card sits beside it from the beginning; the test cards then scroll up. */
+  position: sticky; align-self: start; display: grid; justify-items: center; min-width: 0;
+  top: max(calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 0.75rem), calc(50vh + var(--nav-h) / 2 - var(--sc-half, 14rem)));
+}
+.fn-graphic { display: grid; gap: 0.8rem; justify-items: center; width: 100%; max-width: 27rem; }
+.fn-graphic > svg { width: 100%; max-width: 18rem; height: auto; overflow: visible; }
+.fn-count { margin: 0; display: grid; justify-items: center; text-align: center; gap: 0.1rem; }
+.fn-num { font-family: var(--f-display); font-stretch: 90%; font-size: 2.5rem; font-weight: 760; line-height: 1; font-variant-numeric: tabular-nums; }
+.fn-of { font-family: var(--f-display); font-stretch: 100%; font-size: 0.98rem; font-weight: 500; color: var(--ink-2); }
+.fn-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+.fn-chips li {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.22rem 0.6rem 0.22rem 0.45rem;
+  font-family: var(--f-display); font-stretch: 100%; font-size: 0.84rem; font-weight: 600; color: var(--muted);
+  border: 1px solid var(--grid); border-radius: 999px; transition: color 0.3s, border-color 0.3s, background-color 0.3s;
+}
+.fn-chips li i { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1.5px solid var(--c); flex: none; transition: background-color 0.3s; }
+.fn-chips li.done { color: var(--ink-2); }
+.fn-chips li.done i { background: var(--c); }
+.fn-chips li.now { color: var(--ink); border-color: var(--c); background: var(--surface); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.fn-chips li.now i { background: var(--c); }
+/* Every card stops beside the bag, centred on it (--ch = half the card's height, set by the
+   script), until the next card pushes it up: there is always one card next to the bag. */
+.sc-steps { display: grid; min-width: 0; }
+.sc-step { min-height: 85vh; display: grid; align-content: start; padding-top: max(0px, calc(var(--sc-half, 14rem) - var(--ch, 6rem))); }
+.sc-step .sc-card { position: sticky; top: calc(50vh + var(--nav-h) / 2 - var(--ch, 6rem)); }
+.scrolly.on .sc-step:not(.active) .sc-card { opacity: 0.35; }  /* only the card that drives the bag is at full strength */
+/* the result card and the full bag leave together */
+.sc-step:last-child { padding-bottom: max(0px, calc(var(--sc-half, 14rem) - var(--ch, 6rem))); }
+.sc-card {
+  background: var(--surface); border: 1px solid var(--grid); border-left: 4px solid var(--c);
+  padding: 1.1rem 1.25rem 1.2rem; display: grid; gap: 0.55rem; transition: opacity 0.35s ease;
+}
+.sc-kicker { font-family: var(--f-display); font-stretch: 100%; font-size: 0.92rem; font-weight: 650; color: var(--ink-2); display: flex; align-items: center; gap: 0.45rem; }
+.sc-kicker i { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--c); }
+.sc-card h3 { font-size: 1.4rem; font-stretch: 90%; line-height: 1.2; }
+.sc-big { font-family: var(--f-display); font-stretch: 86%; font-size: 2rem; font-weight: 760; line-height: 1.08; }
+.sc-result { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; margin-top: 0.2rem; padding-top: 0.6rem; border-top: 1px dashed var(--seam); font-family: var(--f-display); font-stretch: 100%; font-size: 1rem; }
+.sc-result .tee-ic { width: 1.2rem; height: 1.2rem; }
+.sc-result b { font-size: 1.45rem; font-weight: 760; font-variant-numeric: tabular-nums; }
+.sc-result .left { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fn-after { display: grid; gap: 1rem; margin-top: 3rem; }
+/* T-shirts that failed a test stay in the bag, tinted with that test's colour */
+.sq.gone { fill: var(--c); fill-opacity: 0.32; stroke: var(--c); }  /* tint without color-mix, so older Safari shows it too */
+/* Scene 8: garments made ready by the redesign (lighter than the ones ready today) */
+.sq.add { fill: var(--c-ready); fill-opacity: 0.45; stroke: var(--c-ready-line); }
+.rd-weight { margin: 0; font-family: var(--f-display); font-stretch: 100%; font-size: 0.98rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rd-key { justify-content: center; font-size: 0.86rem; }
+.sc-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.note { padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--grid); display: grid; gap: 0.35rem; align-content: start; min-width: 0; }
+
+/* Scene 6: one change at a time (scrollytelling, see .scrolly) */
+#levers-scene { max-width: 76rem; }
+.lvr { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.lvr-chart { width: 100%; display: grid; gap: 0.7rem; }
+.lvr-head { display: grid; gap: 0.25rem; min-height: 5.2rem; align-content: start; }
+.lvr-title { font-family: var(--f-display); font-stretch: 90%; font-size: 1.35rem; font-weight: 720; line-height: 1.15; display: flex; align-items: center; gap: 0.5rem; }
+.lvr-title i { width: 0.75rem; height: 0.75rem; border-radius: 2px; background: var(--c); flex: none; }
+.lvr-sub { font-family: var(--f-display); font-stretch: 100%; font-size: 0.92rem; color: var(--ink-2); }
+.key { display: flex; flex-wrap: wrap; gap: 0.15rem 0.9rem; font-size: 0.86rem; color: var(--ink-2); line-height: 1.3; }  /* small swatches + words */
+.key span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.key .sw { width: 0.8rem; height: 0.8rem; }
+.lvr-rows { display: grid; gap: 0.28rem; --lw: 11.2rem; --vw: 2.4rem; }
+.lvr-row { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr) var(--vw); align-items: center; gap: 0.8rem; transition: opacity 0.35s ease; }
+.lvr-row .lab { font-size: 0.9rem; line-height: 1.2; min-width: 0; }
+.lvr-row.ref .lab { font-weight: 600; }
+.lvr-row.hl .lab { font-weight: 600; }
+.lvr-rows.focus .lvr-row:not(.hl):not(.ref) { opacity: 0.32; }  /* the types the card names stand out */
+.lvr-row .track { height: 0.95rem; background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / 20% 100%; }
+.lvr-row .seg { transition: width 0.55s ease; }
+.lvr-row .val { font-family: var(--f-display); font-stretch: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; font-weight: 600; text-align: right; }
+.lvr-tag { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 0.35rem; font-family: var(--f-display); font-stretch: 100%; font-size: 0.78rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: left 0.55s ease; }
+.lvr-tag.in { transform: translate(calc(-100% - 0.7rem), -50%); color: #fff; }  /* long bars: name inside the bar */
+.lvr-rows .axis { margin-top: 0.2rem; }
+.sc-result .lvr-name { font-weight: 700; }
+
+/* Scene 7: guideline cards */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.card { background: var(--surface); border: 1px solid var(--grid); padding: 1.1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
+.gimpact { margin-top: auto; padding-top: 0.7rem; border-top: 1px dashed var(--seam); display: grid; gap: 0.15rem; font-family: var(--f-display); font-stretch: 100%; }
+.gimpact .gk { font-size: 0.8rem; font-weight: 650; color: var(--ink-2); }
+.gimpact p { margin: 0; font-size: 0.95rem; line-height: 1.35; }
+.gimpact b { font-size: 1.35rem; font-weight: 760; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gimpact .gtop { display: block; font-size: 0.86rem; color: var(--ink-2); }
+.gimpact .gnone { font-size: 0.88rem; color: var(--ink-2); }
+.card .gid { font-family: var(--f-display); font-stretch: 100%; font-size: 0.9rem; font-weight: 650; color: var(--ink-2); display: flex; align-items: center; gap: 0.5rem; }
+.card .gid i { width: 0.6rem; height: 0.6rem; background: var(--c); display: inline-block; }
+.card h3 { font-size: 1.12rem; }
+.card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: 0.95rem; line-height: 1.45; }
+
+/* About */
+.about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.4rem; }
+.about > div { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.about ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+.status { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  body { font-size: 1.05rem; }
+  td { white-space: nowrap; }  /* tables keep their columns and scroll sideways */
+  .garments, .cards, .notes, .about { grid-template-columns: minmax(0, 1fr); }
+  .garments { gap: 2rem; }
+  /* phone: a small drawing beside the name and verdict, the checklist below */
+  .garment { grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 1rem; row-gap: 0.6rem; align-items: center; }
+  .garment .gpic { grid-row: span 2; aspect-ratio: 1; height: auto; align-self: stretch; }
+  .garment .gpic svg { width: 72%; }
+  .garment h3, .garment .verdict { grid-column: 2; margin: 0; }
+  .garment h3 { align-self: end; }
+  .garment .verdict { align-self: start; }
+  .garment .gchecks, .garment .gnote { grid-column: 1 / -1; }
+  .bar-row, .axis { --lw: 7.6rem; --vw: 6.4rem; gap: 0.5rem; }
+  .scrolly { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .sc-stage {  /* phone: a band under the menu bar; the cards scroll underneath */
+    top: calc(env(safe-area-inset-top, 0px) + var(--nav-h)); z-index: 5; justify-items: stretch;
+    background: var(--page); border-bottom: 1px solid var(--grid); padding-block: 0.6rem;
+  }
+  .sc-stage::after {  /* cards fade softly as they slide under the band */
+    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 1.2rem; pointer-events: none;
+    background: linear-gradient(var(--page), rgba(0, 0, 0, 0)); background: linear-gradient(var(--page), transparent);
+  }
+  .fn-graphic { grid-template-columns: clamp(7.5rem, 36vw, 10rem) minmax(0, 1fr); max-width: none; justify-items: start; align-items: center; column-gap: 1rem; row-gap: 0.45rem; }
+  .fn-graphic > svg { grid-row: span 2; }
+  .fn-count { justify-items: start; text-align: left; align-self: end; }
+  .fn-num { font-size: 2.2rem; }
+  .fn-chips { justify-content: start; align-self: start; }
+  .fn-chips li .nm { display: none; }  /* numbers only on phones */
+  .rd-key { display: none; }  /* phones: the cards say what the colours mean */
+  .rd-weight { font-size: 0.86rem; }
+  .sc-steps { padding-top: 1rem; }
+  .sc-step { min-height: 75vh; padding-top: 0; }
+  .sc-step .sc-card { top: calc(var(--sc-band, 10rem) + 0.75rem); }  /* cards stop just under the band: no gap */
+  .sc-step:last-child { padding-bottom: 0; }
+  .chapters .ch-in { gap: 1.1rem; }
+  .lvr-head { min-height: 0; }
+  .lvr-title { font-size: 1.1rem; }
+  .lvr-sub, .lvr-head .key { display: none; }  /* the card carries the sentence on phones */
+  .lvr-rows { gap: 0.1rem; --lw: 8.6rem; --vw: 1.9rem; }
+  .lvr-row { gap: 0.5rem; }
+  .lvr-row .lab { font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lvr-row .lab .gi { display: none; }  /* no room for icons on phones */
+  .lvr-row .track { height: 0.7rem; }
+  .lvr-row .val { font-size: 0.78rem; }
+  .lvr-row .lab, .lvr-row .val { line-height: 1.15; }  /* tighter rows: the band leaves room for the card */
+}
+@media (max-width: 760px) and (max-height: 720px) {  /* short phones (iPhone SE): a little tighter still */
+  .lvr-rows { gap: 0; }
+  .lvr-row .lab, .lvr-row .val { font-size: 0.72rem; line-height: 1.05; }
+  .lvr-row .track { height: 0.6rem; }
+  .lvr .sc-card { padding: 0.8rem 1rem 0.9rem; gap: 0.4rem; }
+  .lvr .sc-card h3 { font-size: 1.2rem; }
+  .lvr .sc-card p { font-size: 0.95rem; line-height: 1.45; }
+  .lvr-rows .axis { display: none; }
+  .lvr-tag { font-size: 0.68rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<nav class="chapters" aria-label="Chapters">
+  <a class="nav-title" href="#bag" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 100 90"><path d="M50 32 C50 24 58 23 58 15 C58 7 44 7 44 15 M50 32 L8 74 L92 74 Z"/></svg>Designed for a second life</a>
+  <div class="ch-scroll"><div class="ch-in">
+    <a href="#bag">The bag</a>
+    <a href="#garments">Garments</a>
+    <a href="#tests">Tests</a>
+    <a href="#blocks">Blockers</a>
+    <a href="#levers-scene">Levers</a>
+    <a href="#guide">Guidelines</a>
+    <a href="#same-bag">Redesign</a>
+    <a href="#about">About</a>
+  </div></div>
+  <button type="button" class="theme-btn" id="theme-btn" aria-label="Switch between light and dark mode"></button>
+  <div class="nav-progress" aria-hidden="true"><i id="nav-prog"></i></div>
+</nav>
+
+<main>
+  <!-- 1. Opening the bag -->
+  <header class="hero col" id="bag">
+    <div class="hero-top">
+      <p class="eyebrow">A data story about discarded clothes</p>
+      <h1>Designed for a second life</h1>
+      <p class="question">Which design decisions keep discarded clothes from being recycled, and what could designers change?</p>
+      <p class="lede">Imagine 16,464 garments that people in Norway threw away or gave away in summer 2025, all in one bag. We checked each one against published rules for fibre-to-fibre recycling (turning old clothes into fibre for new ones). <strong>One in four garments passed all four design tests. By weight, one in six passed.</strong></p>
+    </div>
+    <figure>
+      <div class="bags">
+        <div class="bag">
+          <svg viewBox="0 0 220 250" width="220" height="250" role="img" aria-label="Garment bag of 100 garment icons, 25 in green: 25.1% of garments pass all four tests" data-bag="25"></svg>
+          <div class="bag-cap">By count: <span class="num">25</span> in 100</div>
+        </div>
+        <div class="bag">
+          <svg viewBox="0 0 220 250" width="220" height="250" role="img" aria-label="Garment bag of 100 garment icons, 17 in green: passing garments account for 16.7% of the weight" data-bag="17" data-unit="of the total weight"></svg>
+          <div class="bag-cap">By weight: <span class="num">17</span> in 100</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="tee-key on"></i>Passes all four tests</span>
+        <span><i class="tee-key"></i>Not ready</span>
+      </div>
+      <figcaption>“Ready” means it passes the four tests below, not that it was recycled.</figcaption>
+    </figure>
+  </header>
+
+  <!-- 2. Not about reuse -->
+  <section class="scene col" aria-labelledby="h-reuse">
+    <div class="scene-head">
+      <p class="eyebrow">First, wearing</p>
+      <h2 id="h-reuse">This story is about the last exit</h2>
+    </div>
+    <div class="prose">
+      <p>Wearing clothes longer, and passing them on, come before recycling. In Trondheim, <b>53%</b> of the garments in the waste bin were still in good condition; getting those worn again depends on people, shops and collectors.</p>
+      <p>This story follows the garments that do reach the end of their use. For them, many of the obstacles to recycling are set at the design table.</p>
+    </div>
+  </section>
+
+  <!-- 3. Meet three garments -->
+  <section class="scene wide" aria-labelledby="h-three" id="garments">
+    <div class="scene-head col flush">
+      <p class="eyebrow">Three garments from the bins</p>
+      <h2 id="h-three">An easy case, a near miss and a hard case</h2>
+    </div>
+    <div class="garments">
+      <article class="garment">
+        <div class="gpic" role="img" aria-label="Drawing of a T-shirt; a photo will follow">
+          <svg viewBox="0 0 100 90" width="100" height="90" aria-hidden="true"><path d="M32 6 L14 14 L3 34 L18 41 L24 31 L24 86 L76 86 L76 31 L82 41 L97 34 L86 14 L68 6 Q50 18 32 6 Z"/></svg>
+        </div>
+        <h3>The T-shirt</h3>
+        <p class="verdict ok">Passes all four tests</p>
+        <ul class="gchecks" aria-label="The four tests">
+          <li class="ok" style="--c: var(--c-label)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>Label says the fibre</li>
+          <li class="ok" style="--c: var(--c-fabric)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>One fibre</li>
+          <li class="ok" style="--c: var(--c-trims)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>No trims</li>
+          <li class="ok" style="--c: var(--c-layer)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>One layer</li>
+        </ul>
+        <p class="gnote">Unless its print is large: some print types can block recycling.</p>
+      </article>
+      <article class="garment">
+        <div class="gpic" role="img" aria-label="Drawing of a shirt; a photo will follow">
+          <svg viewBox="0 0 100 90" width="100" height="90" aria-hidden="true"><path d="M36 5 L14 13 L4 52 L17 55 L24 30 L24 87 L76 87 L76 30 L83 55 L96 52 L86 13 L64 5 L50 16 Z M50 16 L50 87"/></svg>
+        </div>
+        <h3>The shirt</h3>
+        <p class="verdict near">Near miss: fails 1 test</p>
+        <ul class="gchecks" aria-label="The four tests">
+          <li class="ok" style="--c: var(--c-label)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>Label says the fibre</li>
+          <li class="ok" style="--c: var(--c-fabric)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>One fibre</li>
+          <li class="no" style="--c: var(--c-trims)"><span class="mk" aria-hidden="true"></span><span class="sr">Fails: </span>No trims <em>buttons</em></li>
+          <li class="ok" style="--c: var(--c-layer)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>One layer</li>
+        </ul>
+      </article>
+      <article class="garment">
+        <div class="gpic" role="img" aria-label="Drawing of a jacket; a photo will follow">
+          <svg viewBox="0 0 100 90" width="100" height="90" aria-hidden="true"><path d="M34 4 L12 12 L3 58 L17 61 L23 32 L22 87 L78 87 L77 32 L83 61 L97 58 L88 12 L66 4 L50 12 Z M50 12 L50 87 M30 58 L42 58 M58 58 L70 58"/></svg>
+        </div>
+        <h3>The jacket</h3>
+        <p class="verdict hard">Hard case: fails 3 tests</p>
+        <ul class="gchecks" aria-label="The four tests">
+          <li class="ok" style="--c: var(--c-label)"><span class="mk" aria-hidden="true"></span><span class="sr">Passes: </span>Label says the fibre</li>
+          <li class="no" style="--c: var(--c-fabric)"><span class="mk" aria-hidden="true"></span><span class="sr">Fails: </span>One fibre <em>a blend</em></li>
+          <li class="no" style="--c: var(--c-trims)"><span class="mk" aria-hidden="true"></span><span class="sr">Fails: </span>No trims <em>a zip</em></li>
+          <li class="no" style="--c: var(--c-layer)"><span class="mk" aria-hidden="true"></span><span class="sr">Fails: </span>One layer <em>a lining</em></li>
+        </ul>
+      </article>
+    </div>
+    <p class="small col flush">Examples. Photos will come from the dataset's own images. The four tests are explained in the next section; the same outlines mark these garment types in the charts below.</p>
+  </section>
+
+  <!-- 4. Four tests: the bag empties -->
+  <section class="scene wide" aria-labelledby="h-tests" id="tests">
+    <div class="scene-head col flush">
+      <p class="eyebrow">Four tests</p>
+      <h2 id="h-tests">4,127 garments pass all four</h2>
+      <p>The tests come from sorting and recycling studies.</p>
+    </div>
+    <!-- Scrollytelling: the bag stays in view while the cards scroll past. The card nearest the
+         middle of the screen sets the bag, the counter and the test chips. -->
+    <div class="scrolly funnel" id="funnel">
+      <div class="sc-stage">
+        <div class="fn-graphic">
+          <svg viewBox="0 0 220 250" width="220" height="250" role="img" aria-label="Garment bag of 100 garment icons. Each test takes out the garments that fail it; 25 in 100 pass all four." data-bag="0" data-still="1" id="funnel-bag"></svg>
+          <p class="fn-count" aria-live="polite"><span class="fn-num" id="fn-num">16,464</span> <span class="fn-of" id="fn-of">garments in the bag</span></p>
+          <ol class="fn-chips" id="fn-chips" aria-label="The four tests"></ol>
+        </div>
+      </div>
+      <div class="sc-steps" id="test-list"></div>
+    </div>
+    <div class="col flush fn-after">
+      <p class="caption">Each garment leaves at the first test it fails, so the number for each test depends on the order of the tests. The final 4,127 does not. The next chart counts every failure.</p>
+      <details>
+        <summary>Show as table</summary>
+        <div class="tbl-wrap"><table id="test-table"></table></div>
+      </details>
+    </div>
+    <div class="notes">
+      <div class="note">
+        <span class="eyebrow">If prints count</span>
+        <p class="small">Some print types hinder recycling, but the data does not record how a print was made. If large prints block too, only <b>3,035 garments (18.4%)</b> pass.</p>
+      </div>
+      <div class="note">
+        <span class="eyebrow">How strict is “single fibre”?</span>
+        <p class="small">With a 100% rule, <b>19.3%</b> would be ready; with 80%, <b>29.9%</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. What blocks them -->
+  <section class="scene col" aria-labelledby="h-block" id="blocks">
+    <div class="scene-head">
+      <p class="eyebrow">What blocks them</p>
+      <h2 id="h-block">Trims are the most common blocker</h2>
+      <p><b>4 in 10</b> garments have trims: zips, buttons, rivets or other hard parts that must be cut off before the fabric can be recycled.</p>
+    </div>
+    <figure>
+      <p class="hint">Hover or tap any bar for exact values</p>
+      <div class="bars" id="blockers" style="--lw: 12rem; --vw: 3.2rem"></div>
+      <figcaption>% of all garments that fail each test. Many fail more than one, so the bars add up to more than the <b>75%</b> that fail. Unknown fibre also covers garments with no care label. Blend can only be judged where the fibre is known, so its real share may be higher.</figcaption>
+      <details>
+        <summary>Show as table</summary>
+        <div class="tbl-wrap"><table id="blockers-table"></table></div>
+      </details>
+    </figure>
+    <figure class="fig-gap">
+      <h3>Nearly half fail only one test</h3>
+      <p class="small"><b>47%</b> of garments fail just one test, so one recorded feature accounts for their result. If the fibre is unknown, restoring the information could still reveal a blend below the threshold.</p>
+      <div class="ov" id="overlap"></div>
+      <figcaption>Each garment is counted once, by how many tests it fails. Unknown fibre and blend never occur together, because blend is judged only where the fibre is known.</figcaption>
+      <details>
+        <summary>Show as table</summary>
+        <div class="tbl-wrap"><table id="overlap-table"></table></div>
+      </details>
+    </figure>
+  </section>
+
+  <!-- 6. Each garment has its own lever -->
+  <section class="scene wide" aria-labelledby="h-levers" id="levers-scene">
+    <div class="scene-head col flush">
+      <p class="eyebrow">What design could change</p>
+      <h2 id="h-levers">Each garment type has its own lever</h2>
+    </div>
+    <!-- Scrollytelling: one change at a time. The chart stays in view; each card sets it. -->
+    <div class="scrolly lvr" id="lvr">
+      <div class="sc-stage">
+        <figure class="lvr-chart">
+          <div class="lvr-head">
+            <p class="lvr-title" id="lvr-title"></p>
+            <p class="lvr-sub" id="lvr-sub"></p>
+            <span class="key" id="lvr-key"></span>
+          </div>
+          <div class="lvr-rows" id="lvr-rows"></div>
+        </figure>
+      </div>
+      <div class="sc-steps" id="lever-steps"></div>
+    </div>
+    <p class="caption col flush">Types with at least 300 garments, largest first. Grey: ready today; colour: what one change adds. Hover or tap a bar for exact values.</p>
+    <details>
+      <summary>Show as table</summary>
+      <div class="tbl-wrap"><table id="matrix-table"></table></div>
+      <p class="tnote">Numbers with + are gains: how many more garments in 100 would be ready with that one change alone (trims removable, a lasting label, and so on). In brackets: 95% bootstrap intervals (sampling noise only). The label gain is an estimate; the next column gives the range it was measured between. The last column counts garments with unknown fibre and a label recorded absent (18.3% overall). In the article’s separate label-status figure, 18.1% had an absent label after contradictory records were set aside. “No large prints” counts only if large prints block recycling, so it adds to the column before it.</p>
+    </details>
+  </section>
+
+  <!-- 7. Five guidelines -->
+  <section class="scene wide" aria-labelledby="h-guide" id="guide">
+    <div class="scene-head col flush">
+      <p class="eyebrow">Draft guidelines</p>
+      <h2 id="h-guide">Five things designers can do</h2>
+      <p>The data shows how big each problem is, not which solution works. These ideas come from design practice and will be tested with designers.</p>
+    </div>
+    <div class="cards">
+      <article class="card" style="--c: var(--c-trims)" data-impact="trims_one">
+        <span class="gid"><i></i>G1</span>
+        <h3>Make trims removable, starting with buttons</h3>
+        <ul><li>Use fewer buttons: a half placket or wider spacing.</li><li>Close with the garment's own fabric: ties, loops, wrap fronts.</li><li>Put all trims in one place, so they are quick to remove.</li></ul>
+      </article>
+      <article class="card" style="--c: var(--c-trims)" data-impact="trims_extra">
+        <span class="gid"><i></i>G2</span>
+        <h3>Use one kind of trim, not several</h3>
+        <ul><li>On jeans, a button fly or a zip, not both plus rivets.</li><li>Strengthen pocket corners with bar tacks instead of rivets.</li><li>Decorate with fabric or stitching instead of sequins.</li></ul>
+      </article>
+      <article class="card" style="--c: var(--c-label)" data-impact="label">
+        <span class="gid"><i></i>G3</span>
+        <h3>Give every garment a fibre label that lasts</h3>
+        <ul><li>Compare a soft, folded-edge label at a low-friction seam with low-profile printing inside the garment.</li><li>Check legibility after repeated washing and drying. In a wear trial, ask about comfort and whether the wearer would cut the label out.</li><li>List the fibre names and percentages for each layer, including the lining.</li></ul>
+      </article>
+      <article class="card" style="--c: var(--c-fabric)" data-impact="mono">
+        <span class="gid"><i></i>G4</span>
+        <h3>Choose a single-fibre fabric where the garment allows it</h3>
+        <ul><li>Choose all cotton or all polyester instead of a mix.</li><li>For a lined garment, consider a detachable lining or one compatible with the outer fabric.</li><li>Put the single-fibre rule in the brief and the fabric order.</li></ul>
+      </article>
+      <article class="card" style="--c: var(--c-print)" data-impact="prints">
+        <span class="gid"><i></i>G5</span>
+        <h3>Match the print to the intended recycling route</h3>
+        <ul><li>Ask the printer for the ink or pigment, binder, and any transfer film or adhesive.</li><li>For cotton going to a light-coloured cellulose feedstock, look for test results on a comparable fabric and print formulation.</li><li>Where evidence is limited, compare a smaller chest print with a full-front design. Cotton studies found that colour removal depends on the formulation and treatment. <a href="https://doi.org/10.1111/cote.12556">Bigambo et al.</a> · <a href="https://doi.org/10.1177/1558925021992757">Powar et al.</a></li></ul>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- 8. The same bag, redesigned: one bag fills as the reader scrolls (scrollytelling) -->
+  <section class="scene wide" aria-labelledby="h-same" id="same-bag">
+    <div class="scene-head col flush">
+      <p class="eyebrow">The same bag, redesigned</p>
+      <h2 id="h-same">From 1 in 4 to more than half</h2>
+    </div>
+    <div class="scrolly rd" id="rd">
+      <div class="sc-stage">
+        <div class="fn-graphic">
+          <svg viewBox="0 0 220 250" width="220" height="250" role="img" aria-label="Garment bag of 100 garment icons: 25 ready today; a model with four design changes: 58 ready, up to 70 if all trims come off" data-bag="25" data-still="1" id="rd-bag"></svg>
+          <p class="fn-count" aria-live="polite"><span class="fn-num" id="rd-num">25</span> <span class="fn-of" id="rd-of">in 100 ready today</span></p>
+          <p class="rd-weight" id="rd-w"></p>
+          <div class="legend rd-key" id="rd-key"></div>
+        </div>
+      </div>
+      <div class="sc-steps" id="rd-steps"></div>
+    </div>
+    <details class="col flush">
+      <summary>Show as table</summary>
+      <div class="tbl-wrap"><table id="bag-table"></table></div>
+    </details>
+  </section>
+
+  <!-- 9. About this study -->
+  <section class="scene col" aria-labelledby="h-about" id="about">
+    <div class="scene-head">
+      <p class="eyebrow">About this study</p>
+      <h2 id="h-about">Where the numbers come from</h2>
+    </div>
+    <div class="about">
+      <div>
+        <h3>Data</h3>
+        <p class="small">Garments from waste bins and donation streams in six areas of Norway, each inspected and recorded. Pettersen et al. (2026), <i>Data in Brief</i> 68, 113100, <a href="https://doi.org/10.5281/zenodo.18821900">Zenodo dataset v1.1</a>, CC BY-SA 4.0.</p>
+      </div>
+      <div>
+        <h3>Method</h3>
+        <ul class="small">
+          <li>The label gain is an estimate: garments without fibre information are assumed to be like labelled ones of the same type. Its measured limits (none of them single-fibre, or all of them) are in the tooltips and tables.</li>
+          <li>Trims, labels and fabric stay the three largest levers by weight, in all six areas, in both collection streams and under 100% and 80% fibre rules.</li>
+          <li>Every gain has a 95% bootstrap interval (2,000 resamples; tooltips and tables). It covers sampling noise, not the assumption behind the label estimate.</li>
+          <li>Shares are computed before rounding, so sums can differ by 0.1.</li><li>The four-test screen used throughout this story gives 25.1%. A separate check against eight recycling-technology profiles with stricter structural requirements gave 16.62% (2,737 garments). The study did not track actual recycling.</li><li>A separate comparison tested fibre composition alone among evaluable single-layer waste garments. After standardisation across seven shared categories, 87.36% in Norway and 75.00% in Sweden met a composition profile. These percentages apply only to that comparison.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Limits</h3>
+        <p class="small">These are associations in one sample, not causes. The tests have not been checked with recyclers. Fibre content comes from care labels. The sample is urban, from one summer and not random; the intervals cover sampling noise only.</p>
+      </div>
+      <div>
+        <h3>Status</h3>
+        <div class="status"><span class="tag">Article: preprint in preparation</span><span class="tag">Designer interviews: in preparation</span><span class="tag">Designer tool: in development</span></div>
+        <p class="small">By Hasti Hasani, independent researcher. Analysis code and derived data will be shared openly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATA = {"flow": [{"key": "fibre_known", "in": 16464, "fail": 4126, "pass": 12338, "pass_pct": 74.9}, {"key": "single_fibre", "in": 12338, "fail": 4527, "pass": 7811, "pass_pct": 47.4}, {"key": "no_hardware", "in": 7811, "fail": 3357, "pass": 4454, "pass_pct": 27.1}, {"key": "single_layer", "in": 4454, "fail": 327, "pass": 4127, "pass_pct": 25.1}], "n": 16464, "types": [{"t": "All garments", "n": 16464, "today": 25.1, "ci": [24.4, 25.7], "trims_one": 10.1, "trims_all": 15.7, "label": 10.6, "elastane": 2.4, "mono": 13.7, "lining": 2.0, "prints": 6.6, "after": {"trims_one": 35.2, "trims_all": 40.8, "label": 35.6, "elastane": 27.5, "mono": 38.8, "lining": 27.1, "prints": 25.1}, "no_label": 18.3, "lab_lim": [0.0, 15.8], "pbase": 18.4, "gci": {"trims_one": [9.7, 10.6], "trims_all": [15.1, 16.2], "label": [10.1, 11.0], "elastane": [2.2, 2.7], "mono": [13.2, 14.2], "lining": [1.8, 2.2], "prints": [6.3, 7.0]}}, {"t": "Trousers", "n": 3070, "today": 14.4, "ci": [13.2, 15.7], "trims_one": 5.5, "trims_all": 22.7, "label": 5.0, "elastane": 2.9, "mono": 13.6, "lining": 0.9, "prints": 1.8, "after": {"trims_one": 19.9, "trims_all": 37.1, "label": 19.4, "elastane": 17.3, "mono": 28.0, "lining": 15.3, "prints": 14.4}, "no_label": 11.9, "lab_lim": [0.0, 9.5], "pbase": 12.6, "gci": {"trims_one": [4.7, 6.3], "trims_all": [21.2, 24.2], "label": [4.4, 5.5], "elastane": [2.3, 3.5], "mono": [12.4, 15.0], "lining": [0.6, 1.3], "prints": [1.4, 2.3]}}, {"t": "Sweaters & cardigans", "n": 2957, "today": 23.3, "ci": [21.8, 24.9], "trims_one": 9.5, "trims_all": 11.0, "label": 6.2, "elastane": 1.3, "mono": 27.5, "lining": 0.6, "prints": 4.6, "after": {"trims_one": 32.8, "trims_all": 34.3, "label": 29.5, "elastane": 24.6, "mono": 50.8, "lining": 23.9, "prints": 23.3}, "no_label": 12.3, "lab_lim": [0.0, 13.8], "pbase": 18.7, "gci": {"trims_one": [8.5, 10.7], "trims_all": [9.8, 12.1], "label": [5.6, 6.9], "elastane": [0.9, 1.8], "mono": [25.8, 29.1], "lining": [0.4, 0.9], "prints": [3.9, 5.4]}}, {"t": "T-shirts", "n": 2536, "today": 60.9, "ci": [59.0, 62.8], "trims_one": 3.8, "trims_all": 5.1, "label": 13.4, "elastane": 2.6, "mono": 11.4, "lining": 1.5, "prints": 27.1, "after": {"trims_one": 64.7, "trims_all": 66.0, "label": 74.3, "elastane": 63.5, "mono": 72.3, "lining": 62.4, "prints": 60.9}, "no_label": 11.9, "lab_lim": [0.0, 16.2], "pbase": 33.8, "gci": {"trims_one": [3.1, 4.6], "trims_all": [4.2, 6.0], "label": [12.2, 14.7], "elastane": [2.0, 3.3], "mono": [10.2, 12.7], "lining": [1.1, 2.1], "prints": [25.4, 28.8]}}, {"t": "Tops", "n": 923, "today": 38.6, "ci": [35.5, 41.8], "trims_one": 7.8, "trims_all": 9.0, "label": 12.9, "elastane": 8.2, "mono": 19.3, "lining": 2.9, "prints": 5.3, "after": {"trims_one": 46.4, "trims_all": 47.6, "label": 51.5, "elastane": 46.8, "mono": 57.9, "lining": 41.5, "prints": 38.6}, "no_label": 16.7, "lab_lim": [0.0, 19.2], "pbase": 33.3, "gci": {"trims_one": [6.1, 9.5], "trims_all": [7.2, 10.8], "label": [11.2, 14.9], "elastane": [6.5, 10.1], "mono": [16.8, 21.9], "lining": [1.8, 4.0], "prints": [3.9, 6.7]}}, {"t": "Jackets", "n": 914, "today": 1.8, "ci": [1.1, 2.8], "trims_one": 12.6, "trims_all": 18.9, "label": 0.8, "elastane": 0.0, "mono": 1.2, "lining": 0.4, "prints": 0.0, "after": {"trims_one": 14.3, "trims_all": 20.7, "label": 2.5, "elastane": 1.8, "mono": 3.0, "lining": 2.2, "prints": 1.8}, "no_label": 11.1, "lab_lim": [0.0, 1.1], "pbase": 1.8, "gci": {"trims_one": [10.5, 14.9], "trims_all": [16.4, 21.4], "label": [0.3, 1.2], "elastane": [0.0, 0.0], "mono": [0.5, 2.0], "lining": [0.1, 0.9], "prints": [0.0, 0.0]}}, {"t": "Dresses/jumpsuits", "n": 804, "today": 24.9, "ci": [22.0, 28.0], "trims_one": 14.4, "trims_all": 17.0, "label": 9.7, "elastane": 2.9, "mono": 12.2, "lining": 4.6, "prints": 6.7, "after": {"trims_one": 39.3, "trims_all": 41.9, "label": 34.6, "elastane": 27.7, "mono": 37.1, "lining": 29.5, "prints": 24.9}, "no_label": 19.7, "lab_lim": [0.0, 13.8], "pbase": 18.2, "gci": {"trims_one": [12.1, 16.9], "trims_all": [14.4, 19.7], "label": [8.1, 11.5], "elastane": [1.7, 4.0], "mono": [10.0, 14.6], "lining": [3.1, 6.2], "prints": [5.1, 8.6]}}, {"t": "Shirts", "n": 720, "today": 2.6, "ci": [1.7, 4.1], "trims_one": 58.5, "trims_all": 59.3, "label": 1.2, "elastane": 0.0, "mono": 0.8, "lining": 0.0, "prints": 0.4, "after": {"trims_one": 61.1, "trims_all": 61.9, "label": 3.8, "elastane": 2.6, "mono": 3.5, "lining": 2.6, "prints": 2.6}, "no_label": 13.5, "lab_lim": [0.0, 1.5], "pbase": 2.2, "gci": {"trims_one": [54.7, 61.9], "trims_all": [55.6, 62.8], "label": [0.5, 1.9], "elastane": [0.0, 0.0], "mono": [0.3, 1.7], "lining": [0.0, 0.0], "prints": [0.0, 1.0]}}, {"t": "Shorts", "n": 644, "today": 20.5, "ci": [17.6, 23.8], "trims_one": 6.2, "trims_all": 24.4, "label": 5.1, "elastane": 3.4, "mono": 13.2, "lining": 3.9, "prints": 1.4, "after": {"trims_one": 26.7, "trims_all": 44.9, "label": 25.6, "elastane": 23.9, "mono": 33.7, "lining": 24.4, "prints": 20.5}, "no_label": 11.5, "lab_lim": [0.0, 8.1], "pbase": 19.1, "gci": {"trims_one": [4.3, 8.1], "trims_all": [21.1, 27.6], "label": [3.8, 6.6], "elastane": [2.2, 4.8], "mono": [10.7, 15.7], "lining": [2.5, 5.4], "prints": [0.6, 2.3]}}, {"t": "Headwear", "n": 610, "today": 23.4, "ci": [20.3, 27.0], "trims_one": 2.3, "trims_all": 5.6, "label": 25.5, "elastane": 2.3, "mono": 9.8, "lining": 5.1, "prints": 1.5, "after": {"trims_one": 25.7, "trims_all": 29.0, "label": 48.9, "elastane": 25.7, "mono": 33.3, "lining": 28.5, "prints": 23.4}, "no_label": 43.3, "lab_lim": [0.0, 35.9], "pbase": 22.0, "gci": {"trims_one": [1.1, 3.6], "trims_all": [3.9, 7.4], "label": [22.4, 28.8], "elastane": [1.1, 3.4], "mono": [7.5, 12.1], "lining": [3.4, 6.9], "prints": [0.7, 2.5]}}, {"t": "Scarfs, ties & belts", "n": 579, "today": 23.0, "ci": [19.7, 26.6], "trims_one": 1.0, "trims_all": 1.4, "label": 44.9, "elastane": 0.3, "mono": 4.3, "lining": 6.0, "prints": 2.9, "after": {"trims_one": 24.0, "trims_all": 24.4, "label": 67.9, "elastane": 23.3, "mono": 27.3, "lining": 29.0, "prints": 23.0}, "no_label": 61.3, "lab_lim": [0.0, 52.8], "pbase": 20.0, "gci": {"trims_one": [0.3, 1.9], "trims_all": [0.5, 2.2], "label": [40.9, 49.5], "elastane": [0.0, 0.9], "mono": [2.8, 5.9], "lining": [4.1, 8.1], "prints": [1.6, 4.3]}}, {"t": "Infants' clothes", "n": 496, "today": 15.3, "ci": [12.4, 18.8], "trims_one": 32.5, "trims_all": 33.3, "label": 8.9, "elastane": 0.8, "mono": 8.1, "lining": 1.6, "prints": 4.0, "after": {"trims_one": 47.8, "trims_all": 48.6, "label": 24.3, "elastane": 16.1, "mono": 23.4, "lining": 16.9, "prints": 15.3}, "no_label": 22.6, "lab_lim": [0.0, 11.9], "pbase": 11.3, "gci": {"trims_one": [28.4, 36.7], "trims_all": [29.2, 37.5], "label": [6.7, 11.2], "elastane": [0.2, 1.6], "mono": [5.8, 10.3], "lining": [0.6, 2.8], "prints": [2.4, 5.8]}}, {"t": "Gloves & mittens", "n": 437, "today": 5.7, "ci": [3.9, 8.3], "trims_one": 1.6, "trims_all": 2.1, "label": 35.5, "elastane": 1.1, "mono": 5.5, "lining": 6.9, "prints": 0.5, "after": {"trims_one": 7.3, "trims_all": 7.8, "label": 41.2, "elastane": 6.9, "mono": 11.2, "lining": 12.6, "prints": 5.7}, "no_label": 62.2, "lab_lim": [0.0, 52.2], "pbase": 5.3, "gci": {"trims_one": [0.5, 3.0], "trims_all": [0.9, 3.7], "label": [30.7, 40.7], "elastane": [0.2, 2.3], "mono": [3.4, 7.8], "lining": [4.6, 9.4], "prints": [0.0, 1.1]}}, {"t": "Thermal underwear", "n": 351, "today": 36.8, "ci": [31.9, 41.9], "trims_one": 3.1, "trims_all": 3.1, "label": 16.3, "elastane": 1.7, "mono": 19.9, "lining": 2.8, "prints": 2.3, "after": {"trims_one": 39.9, "trims_all": 39.9, "label": 53.0, "elastane": 38.5, "mono": 56.7, "lining": 39.6, "prints": 36.8}, "no_label": 18.2, "lab_lim": [0.0, 25.9], "pbase": 34.5, "gci": {"trims_one": [1.4, 5.1], "trims_all": [1.4, 5.1], "label": [13.0, 19.8], "elastane": [0.6, 3.1], "mono": [16.0, 24.2], "lining": [1.1, 4.8], "prints": [0.9, 4.0]}}], "overlap": {"sets": [{"key": "trims", "blockers": ["trims"], "size": 1, "count": 2583, "pct": 15.7, "ci": [15.1, 16.3]}, {"key": "label", "blockers": ["label"], "size": 1, "count": 2599, "pct": 15.8, "ci": [15.2, 16.4]}, {"key": "fabric", "blockers": ["fabric"], "size": 1, "count": 2260, "pct": 13.7, "ci": [13.2, 14.3]}, {"key": "layers", "blockers": ["layers"], "size": 1, "count": 327, "pct": 2.0, "ci": [1.8, 2.2]}, {"key": "trims+label", "blockers": ["trims", "label"], "size": 2, "count": 1143, "pct": 6.9, "ci": [6.6, 7.3]}, {"key": "trims+fabric", "blockers": ["trims", "fabric"], "size": 2, "count": 1631, "pct": 9.9, "ci": [9.5, 10.4]}, {"key": "trims+layers", "blockers": ["trims", "layers"], "size": 2, "count": 774, "pct": 4.7, "ci": [4.4, 5.0]}, {"key": "label+layers", "blockers": ["label", "layers"], "size": 2, "count": 172, "pct": 1.0, "ci": [0.9, 1.2]}, {"key": "fabric+layers", "blockers": ["fabric", "layers"], "size": 2, "count": 251, "pct": 1.5, "ci": [1.3, 1.7]}, {"key": "trims+label+layers", "blockers": ["trims", "label", "layers"], "size": 3, "count": 212, "pct": 1.3, "ci": [1.1, 1.5]}, {"key": "trims+fabric+layers", "blockers": ["trims", "fabric", "layers"], "size": 3, "count": 385, "pct": 2.3, "ci": [2.1, 2.6]}], "all": [{"key": "none", "blockers": [], "size": 0, "count": 4127, "pct": 25.1, "ci": [24.4, 25.7]}, {"key": "trims", "blockers": ["trims"], "size": 1, "count": 2583, "pct": 15.7, "ci": [15.1, 16.3]}, {"key": "label", "blockers": ["label"], "size": 1, "count": 2599, "pct": 15.8, "ci": [15.2, 16.4]}, {"key": "fabric", "blockers": ["fabric"], "size": 1, "count": 2260, "pct": 13.7, "ci": [13.2, 14.3]}, {"key": "layers", "blockers": ["layers"], "size": 1, "count": 327, "pct": 2.0, "ci": [1.8, 2.2]}, {"key": "trims+label", "blockers": ["trims", "label"], "size": 2, "count": 1143, "pct": 6.9, "ci": [6.6, 7.3]}, {"key": "trims+fabric", "blockers": ["trims", "fabric"], "size": 2, "count": 1631, "pct": 9.9, "ci": [9.5, 10.4]}, {"key": "trims+layers", "blockers": ["trims", "layers"], "size": 2, "count": 774, "pct": 4.7, "ci": [4.4, 5.0]}, {"key": "label+layers", "blockers": ["label", "layers"], "size": 2, "count": 172, "pct": 1.0, "ci": [0.9, 1.2]}, {"key": "fabric+layers", "blockers": ["fabric", "layers"], "size": 2, "count": 251, "pct": 1.5, "ci": [1.3, 1.7]}, {"key": "trims+label+layers", "blockers": ["trims", "label", "layers"], "size": 3, "count": 212, "pct": 1.3, "ci": [1.1, 1.5]}, {"key": "trims+fabric+layers", "blockers": ["trims", "fabric", "layers"], "size": 3, "count": 385, "pct": 2.3, "ci": [2.1, 2.6]}], "by_size": {"0": 25.1, "1": 47.2, "2": 24.1, "3": 3.6, "4": 0.0}}, "blockers": [["Trims", 40.9, "trims"], ["Unknown fibre", 25.1, "label"], ["Blend", 27.5, "fabric"], ["Several layers", 12.9, "layer"]], "bag": {"today": 25.1, "today_w": 16.7, "today_ci": [24.4, 25.7], "today_p": 18.4, "C": {"ready_pct": 58.2, "ci": [57.5, 59.0], "by_weight_pct": 43.0, "limits": [42.6, 64.3]}, "D": {"ready_pct": 69.6, "ci": [68.9, 70.3], "by_weight_pct": 63.7, "limits": [51.7, 76.8]}, "Cp": {"ready_pct": 46.6, "ci": [45.8, 47.3], "by_weight_pct": 35.8, "limits": [33.6, 51.8]}, "Dp": {"ready_pct": 57.2, "ci": [56.5, 58.0], "by_weight_pct": 55.1, "limits": [42.1, 63.5]}}};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  const fmt = (v) => v.toLocaleString("en-GB");
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const short = { "Sweaters & cardigans": "Sweaters, cardigans", "Dresses/jumpsuits": "Dresses, jumpsuits", "Scarfs, ties & belts": "Scarves, ties, belts", "Gloves & mittens": "Gloves, mittens", "Headwear": "Hats (headwear)" };
+  const name = (t) => short[t] || t;
+
+  // The three garments of scene 3 mark their rows in later charts
+  const ICON = {
+    "T-shirts": "M32 6 L14 14 L3 34 L18 41 L24 31 L24 86 L76 86 L76 31 L82 41 L97 34 L86 14 L68 6 Q50 18 32 6 Z",
+    "Shirts": "M36 5 L14 13 L4 52 L17 55 L24 30 L24 87 L76 87 L76 30 L83 55 L96 52 L86 13 L64 5 L50 16 Z M50 16 L50 87",
+    "Jackets": "M34 4 L12 12 L3 58 L17 61 L23 32 L22 87 L78 87 L77 32 L83 61 L97 58 L88 12 L66 4 L50 12 Z M50 12 L50 87",
+    "All garments": "M50 32 C50 24 58 23 58 15 C58 7 44 7 44 15 M50 32 L8 74 L92 74 Z",                       // hanger
+    "Trousers": "M28 4 L72 4 L80 86 L58 86 L50 30 L42 86 L20 86 Z M28 13 L72 13",
+    "Sweaters & cardigans": "M34 6 L14 14 L4 78 L18 80 L24 34 L24 84 L76 84 L76 34 L82 80 L96 78 L86 14 L66 6 Q50 16 34 6 Z M24 75 L76 75",
+    "Tops": "M34 4 L34 18 Q31 30 24 34 L24 86 L76 86 L76 34 Q69 30 66 18 L66 4 L58 4 Q50 22 42 4 Z",            // tank top
+    "Dresses/jumpsuits": "M38 4 L36 20 L28 34 L14 86 L86 86 L72 34 L64 20 L62 4 Q50 14 38 4 Z M30 34 L70 34",
+    "Shorts": "M22 16 L78 16 L86 70 L58 74 L50 44 L42 74 L14 70 Z M22 25 L78 25",
+    "Headwear": "M14 70 Q14 24 50 20 Q86 24 86 70 Z M10 70 L90 70 L90 84 L10 84 Z M44 12 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0", // beanie
+    "Scarfs, ties & belts": "M42 6 L58 6 L54 18 L66 70 L50 86 L34 70 L46 18 Z M46 18 L54 18",             // tie
+    "Infants' clothes": "M32 6 L12 16 L6 32 L22 38 L26 28 L26 60 Q26 74 40 80 L44 86 L56 86 L60 80 Q74 74 74 60 L74 28 L78 38 L94 32 L88 16 L68 6 Q50 18 32 6 Z", // bodysuit
+    "Gloves & mittens": "M34 86 L34 34 Q34 8 56 8 Q78 8 78 34 L78 86 Z M34 58 Q18 58 16 44 Q14 30 26 30 Q34 30 34 40 M34 72 L78 72", // mitten
+    "Thermal underwear": "M34 4 L66 4 L68 82 L56 82 L50 26 L44 82 L32 82 Z M32 74 L44 74 M56 74 L68 74", // leggings
+  };
+  function withIcon(node, t) {
+    if (!ICON[t]) return node;
+    const s = svgEl("svg", { class: "gi", viewBox: "0 0 100 90", "aria-hidden": "true" });
+    s.appendChild(svgEl("path", { d: ICON[t] }));
+    node.prepend(s);  // icons in a column before the names
+    return node;
+  }
+  const labEl = (cls, r) => withIcon(el("div", cls, name(r.t)), r.t);
+
+  // ---------- Light / dark switch (the saved choice is applied by the script in <head>) ----------
+  const root = document.documentElement, themeBtn = document.getElementById("theme-btn");
+  const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : darkMQ.matches;
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+  const labelBtn = () => {  // shows what a click switches to
+    const dark = isDark();
+    themeBtn.innerHTML = dark ? SUN : MOON;
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    themeBtn.title = dark ? "Light mode" : "Dark mode";
+  };
+  themeBtn.addEventListener("click", () => {
+    root.dataset.theme = isDark() ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    labelBtn();
+  });
+  // Older Safari (< 14) only has addListener; calling addEventListener there would stop the whole script
+  if (darkMQ.addEventListener) darkMQ.addEventListener("change", labelBtn); else if (darkMQ.addListener) darkMQ.addListener(labelBtn);
+  labelBtn();
+
+  // ---------- Chapter bar: mark the chapter in view ----------
+  const nav = document.querySelector(".ch-scroll");
+  const chapters = [...nav.querySelectorAll("a")].map(a => [a, document.querySelector(a.getAttribute("href"))]);
+  let current = null, ticking = false;
+  const navBar = document.querySelector(".chapters"), navProg = document.getElementById("nav-prog");
+  const heroTitle = document.querySelector(".hero h1");
+  function markChapter() {
+    ticking = false;
+    // reading progress, and the small title once the big one has scrolled away
+    const max = document.documentElement.scrollHeight - innerHeight;
+    navProg.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    navBar.classList.toggle("scrolled", heroTitle.getBoundingClientRect().bottom < 0);
+    const line = innerHeight * 0.35;
+    let cur = chapters[0][0];
+    for (const [a, sec] of chapters) if (sec && sec.getBoundingClientRect().top <= line) cur = a;
+    // The last section is short and may never reach the line: at the bottom of the page, mark it
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = chapters[chapters.length - 1][0];
+    if (cur === current) return;
+    current = cur;
+    chapters.forEach(([a]) => a === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, cur.offsetLeft - 24);
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markChapter); } }, { passive: true });
+  markChapter();
+
+  // ---------- Hang tag: exact values on hover, or on tap with touch ----------
+  // One tooltip for the whole page: a paper clothing tag on a string. The string runs from the
+  // point being explained (a T-shirt's collar, or the pointer on a bar) to the tag's punched hole.
+  const hangTag = el("div", "hangtag"), hangCard = el("div", "ht-card"), hangStr = el("div", "hangstring");
+  hangTag.appendChild(hangCard); hangTag.setAttribute("role", "tooltip");
+  hangTag.hidden = hangStr.hidden = true;
+  document.body.append(hangStr, hangTag);
+  let hotEl = null;  // element marked while its tag is open (a T-shirt)
+  const hideTag = () => {
+    hangTag.hidden = hangStr.hidden = true;
+    if (hotEl) hotEl.classList.remove("hot");
+    hotEl = null;
+  };
+  // Show (html) or just move (html == null) the tag, tied to point (ax, ay); hot = element to mark
+  function hangAt(html, ax, ay, hot) {
+    if (hotEl !== (hot || null)) { if (hotEl) hotEl.classList.remove("hot"); hotEl = hot || null; if (hotEl) hotEl.classList.add("hot"); }
+    if (html != null) hangCard.innerHTML = html;
+    hangTag.hidden = hangStr.hidden = false;
+    // the tag hangs up and to the side; its pointed end (with the hole) faces the point
+    const w = hangTag.offsetWidth, h = hangTag.offsetHeight, dx = 30, dy = 34;
+    const flip = ax + dx + w > innerWidth - 8;           // no room on the right: hang it on the left
+    const tipX = flip ? ax - dx : ax + dx;                // the pointed end
+    const midY = Math.min(Math.max(8 + h / 2, ay - dy), innerHeight - 8 - h / 2);
+    hangTag.classList.toggle("flip", flip);
+    hangTag.style.left = (flip ? tipX - w : tipX) + "px";
+    hangTag.style.top = (midY - h / 2) + "px";
+    // string: from the point to the hole, 11px inside the pointed end
+    const hx = flip ? tipX - 11 : tipX + 11;
+    hangStr.style.left = ax + "px"; hangStr.style.top = ay + "px";
+    hangStr.style.width = Math.hypot(hx - ax, midY - ay) + "px";
+    hangStr.style.transform = `rotate(${Math.atan2(midY - ay, hx - ax)}rad)`;
+  }
+  document.addEventListener("click", hideTag);
+  addEventListener("scroll", hideTag, { passive: true });
+  // Tag text is plain text: escape it before it goes into innerHTML (e.g. "Scarfs, ties & belts")
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // Tag content for charts: a title, value lines, and an optional note under a dashed line
+  const tt = (title, lines, foot) => `<span class="ht-title">${esc(title)}</span>` + lines.map(l => `<span class="ht-line">${esc(l)}</span>`).join("") + (foot ? `<span class="ht-foot">${esc(foot)}</span>` : "");
+  // Give a chart element a tag: follows the mouse; on touch, opens where tapped
+  function tip(target, html) {
+    target.classList.add("hov");
+    target.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hangAt(html(), e.clientX, e.clientY); });
+    target.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !hangTag.hidden) hangAt(null, e.clientX, e.clientY); });
+    target.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTag(); });
+    target.addEventListener("click", e => { if (e.pointerType !== "mouse") { hangAt(html(), e.clientX, e.clientY); e.stopPropagation(); } });
+  }
+  const today = (r) => `Ready today: ${f1(r.today)}% (95% CI ${f1(r.ci[0])}–${f1(r.ci[1])})`;
+  const gci = (r, k) => `${f1(r.gci[k][0])}–${f1(r.gci[k][1])}`;
+  const head = (r) => `${name(r.t)} · ${fmt(r.n)} garments`;
+
+  // ---------- Garment bag of 100 garment icons (1 icon = 1%) ----------
+  // One small T-shirt, drawn in a 12 x 12 cell
+  const TEE = "M3.6 0.6 L0.4 2.6 L1.7 5.2 L3 4.6 L3 11.6 L9 11.6 L9 4.6 L10.3 5.2 L11.6 2.6 L8.4 0.6 Q6 2.3 3.6 0.6 Z";
+  const teeAt = (x, y, k = 1) => svgEl("path", { class: "sq", d: TEE, transform: `translate(${x} ${y}) scale(${k})` });
+  const BAG_VIEWBOX = "0 0 220 250";
+  let hatchId = 0;
+  // Sage stripes for "also ready if all trims come off"; returns the pattern's id
+  function addHatch(svg) {
+    const id = "h" + (hatchId++);
+    const defs = svgEl("defs", {});
+    const pat = svgEl("pattern", { id, width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    pat.appendChild(svgEl("rect", { width: 1.6, height: 4, style: "fill: var(--c-ready)" }));
+    defs.appendChild(pat); svg.appendChild(defs);
+    return id;
+  }
+  // One T-shirt as a small icon: state "on" | "cond" | "gone" | "" (empty); cvar = colour for "gone"
+  function teeIcon(state, cvar) {
+    const s = svgEl("svg", { class: "tee-ic", viewBox: "0 0 12 12", "aria-hidden": "true" });
+    const p = teeAt(0, 0);
+    if (state) p.classList.add(state);
+    if (state === "cond") p.style.fill = `url(#${addHatch(s)})`;
+    if (cvar) p.style.setProperty("--c", `var(${cvar})`);
+    s.appendChild(p);
+    return s;
+  }
+  // Legend swatches drawn as the same T-shirt: <i class="tee-key on|cond"></i>
+  document.querySelectorAll("i.tee-key").forEach(i =>
+    i.replaceWith(teeIcon(i.classList.contains("on") ? "on" : i.classList.contains("cond") ? "cond" : "")));
+  // T-shirt tags: what one T-shirt stands for and its state
+  // state → [mark class, words, icon class, colour of a "gone" icon]
+  const TAG_STATE = {
+    on: ["ok", "Passes all four tests", "on"],
+    cond: ["maybe", "Ready if all trims come off", "on"],
+    in: ["", "Still in the bag", "in"],
+    add: ["ok", "Ready after the four changes", "add"],
+    not: ["no", "Does not pass the screen", ""],
+  };
+  function showTag(t, unit, st) {
+    const [mark, words, ic, cvar] = st;
+    const r = t.getBoundingClientRect();
+    hangAt(`<span class="ht-big"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="sq ${ic}" d="${TEE}"${cvar ? ` style="--c: var(${cvar})"` : ""}/></svg>= 1%</span>` +
+      `<span class="ht-unit">${esc(unit)}</span>` +
+      `<span class="ht-state ${mark}">${esc(words)}</span>`, r.left + r.width / 2, r.top + 1, t);
+  }
+  function pinTee(g, unit) {
+    const key = (t) => {
+      if (t.classList.contains("gone")) return ["no", `Out at test ${t.dataset.out}: ${t.dataset.why}`, "gone", t.dataset.c];  // Tests bag
+      if (t.classList.contains("add")) return TAG_STATE.add;  // Redesign bag
+      if (t.classList.contains("on")) return TAG_STATE.on;
+      if (t.classList.contains("cond")) return TAG_STATE.cond;
+      if (t.classList.contains("in")) return TAG_STATE.in;
+      return TAG_STATE.not;
+    };
+    g.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && e.target.classList.contains("sq")) showTag(e.target, unit, key(e.target)); });
+    g.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTag(); });
+    g.addEventListener("click", e => {
+      if (e.pointerType === "mouse" || !e.target.classList.contains("sq")) return;
+      showTag(e.target, unit, key(e.target)); e.stopPropagation();
+    });
+  }
+  function drawBag(svg) {
+    const on = +svg.dataset.bag, cond = svg.dataset.cond ? +svg.dataset.cond : on;
+    const id = addHatch(svg);
+    svg.appendChild(svgEl("path", { class: "bag-hook", d: "M110 34 V20 C110 14 104 10 99 12 C94 14 93 20 97 23" }));
+    // The bag is just tall enough for the 10 x 10 garments
+    svg.setAttribute("viewBox", BAG_VIEWBOX);
+    svg.appendChild(svgEl("path", { class: "bag-body", d: "M110 32 C86 34 46 44 24 64 L24 228 Q24 242 40 242 L180 242 Q196 242 196 228 L196 64 C174 44 134 34 110 32 Z" }));
+    svg.appendChild(svgEl("path", { class: "bag-zip", d: "M186 70 L186 228" }));
+    svg.appendChild(svgEl("rect", { class: "bag-pull", x: 182.5, y: 68, width: 7, height: 11, rx: 1.5 }));
+    const g = svgEl("g", {}); svg.appendChild(g);
+    const x0 = 33, y0 = 80, pitch = 14.8, scale = 1.05;
+    // invisible layer under the T-shirts, so moving across the gaps doesn't close the tag
+    g.appendChild(svgEl("rect", { class: "bag-hit", x: x0 - 2, y: y0 - 2, width: 9 * pitch + 12.6 * scale + 4, height: 9 * pitch + 12.6 * scale + 4 }));
+    const cells = [];
+    for (let i = 0; i < 100; i++) {  // fills from the bottom row up
+      const row = 9 - Math.floor(i / 10), col = i % 10;
+      const t = teeAt(x0 + col * pitch, y0 + row * pitch, scale);
+      g.appendChild(t); cells.push(t);
+    }
+    pinTee(g, svg.dataset.unit || "of all garments");
+    const paint = (k) => cells.forEach((c, i) => {
+      c.classList.remove("in");
+      c.classList.toggle("on", i < Math.min(k, on));
+      const isCond = i >= on && i < Math.min(k, cond);
+      c.classList.toggle("cond", isCond);
+      c.style.fill = isCond ? `url(#${id})` : "";
+    });
+    paint(100); // resting state: final picture
+    if (!svg.dataset.still && !reduce && "IntersectionObserver" in window) {
+      const from = svg.dataset.from ? +svg.dataset.from : 0;
+      const io = new IntersectionObserver((es) => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        let k = from; paint(k);
+        const tick = () => { k += 1; paint(k); if (k < cond) setTimeout(tick, 18); };
+        setTimeout(tick, 250);
+      }), { threshold: 0.5 });
+      io.observe(svg);
+    }
+    return { cells, hatch: id };  // Tests and Redesign paint their own bags
+  }
+  const bags = new Map();
+  document.querySelectorAll("svg[data-bag]").forEach(svg => bags.set(svg, drawBag(svg)));
+
+  // ---------- Bar helpers ----------
+  function track(segs, max, cls) {
+    const t = el("div", "track" + (cls ? " " + cls : ""));
+    t.setAttribute("aria-hidden", "true");
+    for (const [v, kind, c] of segs) {
+      if (v <= 0) continue;
+      const s = el("div", "seg " + kind);
+      s.style.width = (100 * v / max) + "%";
+      if (c) s.style.setProperty("--c", `var(${c})`);
+      t.appendChild(s);
+    }
+    return t;
+  }
+  function axis(max, step, holder, unit) {
+    const a = el("div", "axis"); a.setAttribute("aria-hidden", "true");
+    a.appendChild(el("span")); const tk = el("div", "ticks");
+    for (let v = 0; v <= max; v += step) { const s = el("span", null, v); s.style.left = (100 * v / max) + "%"; tk.appendChild(s); }
+    a.append(tk, el("span", "unit", unit || ""));
+    holder.appendChild(a);
+  }
+  function table(tbl, head, rows) {
+    const th = el("thead"); const tr = el("tr");
+    head.forEach((h, i) => tr.appendChild(el("th", i ? "r" : null, h)));
+    th.appendChild(tr); tbl.appendChild(th);
+    const tb = el("tbody");
+    rows.forEach(r => { const row = el("tr"); r.forEach((c, i) => row.appendChild(el("td", i ? "r" : null, c))); tb.appendChild(row); });
+    tbl.appendChild(tb);
+  }
+  // A key of small swatches, used above the Levers chart
+  function keyEl(L) {
+    const k = el("span", "key");
+    L.key.forEach(([cls, txt]) => {
+      const s = el("span"); const i = el("i", "sw" + (cls ? " " + cls : ""));
+      i.style.setProperty("--c", `var(${L.c})`); s.append(i, txt); k.appendChild(s);
+    });
+    return k;
+  }
+  // ---------- Scrollytelling driver (Tests and Levers) ----------
+  // root = .scrolly with one .sc-stage and .sc-step > .sc-card cards. A card becomes active when its
+  // top edge reaches the reading line (the stage's middle; on phones, where the stage is a band at
+  // the top, a little above the middle of the space below it) and stays active until the next card gets there.
+  // Every card is sticky beside the stage (CSS), so one card is always next to it.
+  function scrolly(root, onStage) {
+    const stage = root.querySelector(".sc-stage"), steps = [...root.querySelectorAll(".sc-step")];
+    let cur = -1, tick = false;
+    function sync() {
+      tick = false;
+      const sr = stage.getBoundingClientRect();
+      const stacked = sr.width > root.getBoundingClientRect().width * 0.8;
+      const line = stacked ? sr.bottom + (innerHeight - sr.bottom) * 0.45 : sr.top + sr.height / 2;
+      let best = 0;
+      steps.forEach((st, i) => { if (st.firstChild.getBoundingClientRect().top <= line + 2) best = i; });
+      if (best === cur) return;
+      cur = best;
+      steps.forEach((st, i) => st.classList.toggle("active", i === best));
+      onStage(best);
+    }
+    function size() {
+      root.style.setProperty("--sc-half", stage.offsetHeight / 2 + "px");                         // stage stops centred
+      steps.forEach(st => st.style.setProperty("--ch", st.firstChild.offsetHeight / 2 + "px"));   // cards stop centred
+      root.style.setProperty("--sc-band", document.querySelector(".chapters").getBoundingClientRect().height + stage.offsetHeight + "px");
+      sync();
+    }
+    root.classList.add("on");
+    addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(sync); } }, { passive: true });
+    addEventListener("resize", size);
+    size();
+  }
+
+  // ---------- Scene 4: four tests, and the bag that empties ----------
+  // Each test is a plain question. Garments that fail stay in the bag, tinted with the test's colour
+  // (the same colours as the blockers further down), so the final bag explains itself.
+  const TEST = {
+    fibre_known: { nm: "Fibre known", short: "Label", c: "--c-label", q: "Does the label say what it’s made of?",
+      rule: "No care label, an unreadable one, or no fibre listed: the garment fails.", why: "fibre unknown" },
+    single_fibre: { nm: "Single fibre", short: "One fibre", c: "--c-fabric", q: "Is it made of one fibre?",
+      rule: "At least 95% one fibre, such as all cotton. Blends, such as cotton with polyester, fail.", why: "a blend of fibres" },
+    no_hardware: { nm: "No trims", short: "No trims", c: "--c-trims", q: "Is it free of zips, buttons and other hard parts?",
+      rule: "No zips, buttons, rivets, velcro, pearls, sequins or reflectors.", why: "has trims" },
+    single_layer: { nm: "Single layer", short: "One layer", c: "--c-layer", q: "Is it one layer of fabric?",
+      rule: "No lining or padding.", why: "several layers" },
+  };
+  const F = DATA.flow, list = document.getElementById("test-list"), funnel = document.getElementById("funnel");
+  // T-shirts left after each test (rounded shares): 100, 75, 47, 27, 25
+  const cuts = [100, ...F.map(s => Math.round(s.pass_pct))];
+  const outAt = (i) => { for (let t = 1; t < cuts.length; t++) if (i >= cuts[t] && i < cuts[t - 1]) return t; return 0; };
+
+  // the cards: start, one per test, result
+  function card(cvar, html) {
+    const step = el("div", "sc-step"), c = el("div", "sc-card");
+    c.style.setProperty("--c", `var(${cvar})`);
+    c.innerHTML = html; step.appendChild(c); list.appendChild(step);
+    return c;
+  }
+  card("--ink-2", `<p class="sc-kicker">Start</p><p class="sc-big">${fmt(DATA.n)} garments</p>
+    <p>All in one bag. This design screen uses four tests. Each test takes out the garments that fail it.</p>`);
+  F.forEach((s, i) => {
+    const T = TEST[s.key];
+    const c = card(T.c, `<p class="sc-kicker"><i></i>Test ${i + 1} of 4</p><h3>${T.q}</h3><p class="small">${T.rule}</p>
+      <p class="sc-result"><b>${fmt(s.fail)}</b> fail and leave the bag <span class="left">${fmt(s.pass)} left</span></p>`);
+    c.querySelector(".sc-result").prepend(teeIcon("gone", T.c));
+  });
+  const done = card("--c-ready", `<p class="sc-kicker">Result</p><p class="sc-big">${fmt(F[F.length - 1].pass)} pass all four</p>
+    <p>That is <b>1 in 4</b> garments (${f1(F[F.length - 1].pass_pct)}%). By weight, only 1 in 6.</p>`);
+  done.querySelector(".sc-kicker").prepend(teeIcon("on"));
+
+  // test chips under the bag
+  const chips = document.getElementById("fn-chips");
+  F.forEach((s, i) => {
+    const li = el("li"); li.style.setProperty("--c", `var(${TEST[s.key].c})`);
+    li.append(el("i"), `${i + 1}`, el("span", "nm", ` ${TEST[s.key].short}`));
+    chips.appendChild(li);
+  });
+
+  table(document.getElementById("test-table"), ["Test", "Garments tested", "Fail here", "Left", "Left (%)"],
+    F.map(s => [TEST[s.key].nm, fmt(s.in), fmt(s.fail), fmt(s.pass), f1(s.pass_pct)]));
+
+  // stage 0 = start, 1–4 = after each test, 5 = result
+  const fCells = bags.get(document.getElementById("funnel-bag")).cells;
+  fCells.forEach((c, i) => { c.style.transitionDelay = `${(i % 10) * 14}ms`; });  // a small ripple as they change
+  const fNum = document.getElementById("fn-num"), fOf = document.getElementById("fn-of");
+  let shown = DATA.n, tween = 0;
+  function countTo(v) {
+    cancelAnimationFrame(tween);
+    const from = shown, t0 = performance.now(), dur = reduce ? 0 : 450;
+    const step = (now) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      shown = Math.round(from + (v - from) * e); fNum.textContent = fmt(shown);
+      if (k < 1) tween = requestAnimationFrame(step);
+    };
+    tween = requestAnimationFrame(step);
+  }
+  function setStage(s) {
+    const last = cuts.length - 1, upTo = Math.min(s, last);
+    fCells.forEach((c, i) => {
+      const t = outAt(i), gone = t && t <= upTo;
+      c.classList.toggle("gone", !!gone);
+      c.classList.toggle("in", !gone && s <= last);
+      c.classList.toggle("on", !gone && s > last);
+      c.classList.remove("cond"); c.style.fill = "";
+      if (gone) {
+        const T = TEST[F[t - 1].key];
+        c.style.setProperty("--c", `var(${T.c})`);
+        c.dataset.out = t; c.dataset.why = T.why; c.dataset.c = T.c;
+      }
+    });
+    if (s === 0) { countTo(DATA.n); fOf.textContent = "garments in the bag"; }
+    else if (s <= last) { countTo(F[s - 1].pass); fOf.textContent = `left after test ${s}`; }
+    else { countTo(F[last - 1].pass); fOf.textContent = "pass all four: 1 in 4"; }
+    [...chips.children].forEach((li, i) => { li.classList.toggle("done", i + 1 < s || s > last); li.classList.toggle("now", i + 1 === s); });
+  }
+  scrolly(funnel, setStage);
+
+  // ---------- Scene 5: blockers ----------
+  // Chart 1: share of all garments that fail each test, largest first, each with a plain description
+  const bl = document.getElementById("blockers");
+  const CVAR = { trims: "--c-trims", label: "--c-label", fabric: "--c-fabric", layer: "--c-layer" };
+  const BDESC = { trims: "zips, buttons, rivets and other hard parts", label: "no readable fibre on the label",
+    fabric: "a mix, such as cotton with polyester", layer: "a lining or padding" };
+  const BNOTE = { fabric: "A lower bound: blend can only be judged where the fibre is known." };
+  const blockers = [...DATA.blockers].sort((a, b) => b[1] - a[1]);
+  blockers.forEach(([nm, v, k]) => {
+    const r = el("div", "bar-row");
+    const lab = el("div", "lab", nm); lab.appendChild(el("small", null, BDESC[k]));
+    const val = el("div", "val"); val.appendChild(el("b", null, Math.round(v) + "%"));
+    r.append(lab, track([[v, "", CVAR[k]]], 50), val);
+    tip(r, () => tt(nm, [`${f1(v)}% of all garments fail this test`], BNOTE[k]));
+    bl.appendChild(r);
+  });
+  axis(50, matchMedia("(max-width: 760px)").matches ? 25 : 10, bl, "%");  // fewer ticks on phones, so they don't collide
+  table(document.getElementById("blockers-table"), ["Blocker", "Share of garments (%)"], blockers.map(([nm, v]) => [nm, f1(v)]));
+
+  // Chart 2: every garment once, in one bar of 100: pass all four, fail just one test (by which test),
+  // fail two, fail three. A bracket marks the "just one test" part, the article's point.
+  const BNAME = { trims: "Trims", label: "Unknown fibre", fabric: "Blend", layers: "Several layers" };
+  const BVAR = { trims: "--c-trims", label: "--c-label", fabric: "--c-fabric", layers: "--c-layer" };
+  const OV = DATA.overlap, ov = document.getElementById("overlap");
+  const none = OV.all.find(st => st.size === 0), singles = OV.sets.filter(st => st.size === 1);
+  const multi = (n) => OV.sets.filter(st => st.size === n);
+  const pctOf = (sets) => sets.reduce((a, st) => a + st.pct, 0), cntOf = (sets) => sets.reduce((a, st) => a + st.count, 0);
+  const combo = (st) => st.blockers.map(b => BNAME[b]).join(" + ");
+  const wrap = el("div", "ov-barwrap"), bar = el("div", "ov-bar"); bar.setAttribute("aria-hidden", "true");
+  function ovSeg(pct, cvar, cls, html) {
+    const sgm = el("div", "ov-seg" + (cls ? " " + cls : ""));
+    sgm.style.width = pct + "%"; if (cvar) sgm.style.setProperty("--c", `var(${cvar})`);
+    tip(sgm, html); bar.appendChild(sgm);
+  }
+  ovSeg(none.pct, "--c-ready", "", () => tt("Pass all four tests", [`${fmt(none.count)} garments`, `${f1(none.pct)}% of all (95% CI ${f1(none.ci[0])}–${f1(none.ci[1])})`]));
+  singles.forEach(st => ovSeg(st.pct, BVAR[st.blockers[0]], "", () =>
+    tt(`Fail just one test: ${BNAME[st.blockers[0]].toLowerCase()}`, [`${fmt(st.count)} garments`, `${f1(st.pct)}% of all (95% CI ${f1(st.ci[0])}–${f1(st.ci[1])})`])));
+  ovSeg(pctOf(multi(2)), "--c-today", "", () => tt(`Fail two tests: ${f1(OV.by_size[2])}%`, multi(2).map(st => `${combo(st)}: ${f1(st.pct)}%`)));
+  ovSeg(pctOf(multi(3)), "--c-today", "three", () => tt(`Fail three tests: ${f1(OV.by_size[3])}%`, multi(3).map(st => `${combo(st)}: ${f1(st.pct)}%`)));
+  const br = el("div", "ov-bracket");
+  br.style.left = none.pct + "%"; br.style.width = pctOf(singles) + "%";
+  br.appendChild(el("span", null, `${Math.round(OV.by_size[1])}%: one change is enough`));
+  wrap.append(br, bar);
+
+  // the legend doubles as the readout
+  const legend = el("ul", "ov-legend");
+  function legendRow(cvar, cls, nmText, pc, sub) {
+    const li = el("li"), sw = el("i", "sw" + (cls ? " " + cls : ""));
+    sw.style.setProperty("--c", `var(${cvar})`);
+    li.append(sw, el("span", "nm", nmText), el("span", "pc", Math.round(pc) + "%"));
+    if (sub) li.appendChild(sub);
+    legend.appendChild(li);
+  }
+  legendRow("--c-ready", "", "Pass all four tests", none.pct);
+  const sub = el("span", "sub");
+  singles.forEach(st => {
+    const sp = el("span"), d = el("i", "dot"); d.style.setProperty("--c", `var(${BVAR[st.blockers[0]]})`); d.setAttribute("aria-hidden", "true");
+    sp.append(d, `${BNAME[st.blockers[0]]} ${Math.round(st.pct)}%`); sub.appendChild(sp);
+  });
+  legendRow("--c-trims", "", "Fail just one test", OV.by_size[1], sub);
+  legend.lastChild.querySelector(".sw").style.background = "linear-gradient(90deg, var(--c-trims) 0 25%, var(--c-label) 25% 50%, var(--c-fabric) 50% 75%, var(--c-layer) 75%)";
+  legendRow("--c-today", "", "Fail two tests", OV.by_size[2]);
+  legendRow("--c-today", "three", "Fail three tests", OV.by_size[3]);
+  ov.append(wrap, legend);
+  table(document.getElementById("overlap-table"), ["Tests failed", "Garments", "Share of all garments (%)", "95% CI"],
+    OV.all.map(st => [st.blockers.length ? combo(st) : "None (passes all four tests)", fmt(st.count), f1(st.pct), `${f1(st.ci[0])}–${f1(st.ci[1])}`]));
+
+  // ---------- Scene 6: one change at a time ----------
+  const T = DATA.types, MAX = 100;  // Levers bars: ready today + gain, as % ready
+  const LEVERS = [
+    { nm: "Trims", endpoint: "trims_all", c: "--c-trims", key: [["", "one kind removable"], ["hatch", "all"]],
+      parts: r => [[r.trims_one, ""], [r.trims_all - r.trims_one, "hatch"]], tot: r => r.trims_all,
+      tip: r => [`One kind removable: +${f1(r.trims_one)} points (95% CI ${gci(r, "trims_one")})`, `All trims removable: +${f1(r.trims_all)} points (${gci(r, "trims_all")})`] },
+    { nm: "Label", endpoint: "label", c: "--c-label", key: [["dash", "lasting label (estimate)"]],
+      parts: r => [[r.label, "dash"]], tot: r => r.label,
+      tip: r => [`Lasting label: +${f1(r.label)} points (estimate; 95% CI ${gci(r, "label")})`, `Measured limits: +${f1(r.lab_lim[0])} to +${f1(r.lab_lim[1])}`] },
+    { nm: "Fabric", endpoint: "mono", c: "--c-fabric", key: [["", "no elastane"], ["light", "single fibre"]],
+      parts: r => [[r.elastane, ""], [r.mono - r.elastane, "light"]], tot: r => r.mono,
+      tip: r => [`No elastane: +${f1(r.elastane)} points (95% CI ${gci(r, "elastane")})`, `Single fibre: +${f1(r.mono)} points (${gci(r, "mono")})`] },
+    { nm: "Layers", endpoint: "lining", c: "--c-layer", key: [["", "single layer"]],
+      parts: r => [[r.lining, ""]], tot: r => r.lining,
+      tip: r => [`Single layer: +${f1(r.lining)} points (95% CI ${gci(r, "lining")})`] },
+    { nm: "Prints", endpoint: "prints", c: "--c-print", key: [["hatch", "recyclable: gives back, if prints block"]],
+      parts: r => [[r.prints, "hatch"]], tot: r => r.prints, base: r => `If large prints block, ready falls to ${f1(r.pbase)}%`,
+      tip: r => [`Recyclable print: +${f1(r.prints)} points back (95% CI ${gci(r, "prints")})`, `${f1(r.pbase)}% → ${f1(r.after.prints)}%`] },
+  ];
+  // Card text per change: the sentence and the garment types it names (highlighted in the chart)
+  const LEVER_TEXT = [
+    { title: "Removable trims", text: "Shirts and infants' clothes gain most: with removable buttons, shirts reach about as many as T-shirts today. Trousers and shorts gain little until all their trims can come off.",
+      hl: ["Shirts", "Infants' clothes", "Trousers", "Shorts"] },
+    { title: "A lasting label", text: "Scarves, gloves and hats gain most. Most of them have no label at all, not a faded one.", hl: ["Scarfs, ties & belts", "Gloves & mittens", "Headwear"] },
+    { title: "A single-fibre fabric", text: "Sweaters, thermal underwear and tops gain most. For sweaters it is mostly blends of other fibres, not elastane.", hl: ["Sweaters & cardigans", "Thermal underwear", "Tops"] },
+    { title: "A single layer", text: "Little gain for any type on its own. Linings matter once trims are fixed.", hl: [] },
+    { title: "A recyclable print", text: "Matters only if large prints stop a garment from being recycled. If they do, a recyclable print wins those garments back, mostly T-shirts.",
+      hl: ["T-shirts"] },
+  ];
+  // Summary: for each type, the change with the biggest gain (prints left out: they count only if large prints block)
+  const BEST = (r) => LEVERS.slice(0, 4).map((L, j) => [L.tot(r), j]).sort((a, b) => b[0] - a[0])[0];
+  const pts = (v) => v > 0 && v < 0.5 ? "<1" : `+${Math.round(v)}`;
+
+  // the cards
+  const lvList = document.getElementById("lever-steps");
+  function lvCard(cvar, html) {
+    const st = el("div", "sc-step"), c = el("div", "sc-card");
+    c.style.setProperty("--c", `var(${cvar})`); c.innerHTML = html;
+    st.appendChild(c); lvList.appendChild(st);
+    return c;
+  }
+  lvCard("--c-today", `<p class="sc-kicker">Where each type starts</p><p class="sc-big">Passing all four tests at collection</p>
+    <p>Grey bars: how many garments in 100 of each type are ready today. Next, each card adds what one design change would bring, in colour, with everything else unchanged.</p>`);
+  LEVERS.forEach((L, j) => {
+    const X = LEVER_TEXT[j];
+    const top = T.slice(1).reduce((a, r) => (L.tot(r) > L.tot(a) ? r : a), T[1]);
+    lvCard(L.c, `<p class="sc-kicker"><i></i>Change ${j + 1} of ${LEVERS.length}</p><h3>${X.title}</h3><p>${X.text}</p>
+      <p class="sc-result">Biggest gain: <span class="lvr-name">${esc(name(top.t))}</span> <b>${pts(L.tot(top))}</b> in 100</p>`);
+  });
+  lvCard("--c-ready", `<p class="sc-kicker">Summary</p><h3>Each garment type has its own best change</h3>
+    <p>Each bar shows the biggest gain from any one change; its colour says which change. Prints are left out, because they only count if large prints block recycling.</p>`);
+
+  // the chart: one row per garment type, two bar parts each (enough for every change)
+  const lvRows = document.getElementById("lvr-rows");
+  const lvTitle = document.getElementById("lvr-title"), lvSub = document.getElementById("lvr-sub");
+  let lvKey = document.getElementById("lvr-key");  // replaced with each change's key
+  let lvStage = 0;
+  const rowEls = T.map((r, i) => {
+    const row = el("div", "lvr-row" + (i === 0 ? " ref" : ""));
+    const tr = el("div", "track"); tr.setAttribute("aria-hidden", "true");
+    const s0 = el("div", "seg today"), s1 = el("div", "seg"), s2 = el("div", "seg"), tag = el("span", "lvr-tag");
+    tr.append(s0, s1, s2, tag);
+    const val = el("div", "val");
+    row.append(labEl("lab", r), tr, val);
+    tip(row, () => {
+      if (lvStage === 0) return tt(head(r), [today(r)]);
+      if (lvStage <= LEVERS.length) {
+        const L = LEVERS[lvStage - 1], from = L.base ? r.pbase : r.today;
+        const extra = L.nm === "Label" ? [`Unknown fibre and label recorded absent: ${f1(r.no_label)}% of this type`] : [];
+        return tt(head(r), [...L.tip(r), `Ready: ${f1(from)}% → ${f1(r.after[L.endpoint])}%`, ...extra], L.base ? L.base(r) : today(r));
+      }
+      const [v, j] = BEST(r); return tt(head(r), [`Biggest gain: ${LEVER_TEXT[j].title.toLowerCase()}, +${f1(v)} points`, `Ready: ${f1(r.today)}% → ${f1(r.after[LEVERS[j].endpoint])}%`], today(r));
+    });
+    lvRows.appendChild(row);
+    return { r, row, s0, s1, s2, tag, val };
+  });
+  axis(MAX, 20, lvRows, "%");
+  const setSeg = (s, v, kind, cvar) => {
+    s.className = "seg" + (kind ? " " + kind : "");
+    s.style.width = (100 * Math.min(MAX, Math.max(0, v)) / MAX) + "%";
+    s.style.display = v > 0 ? "" : "none";
+    if (cvar) s.style.setProperty("--c", `var(${cvar})`);
+  };
+  function setLever(s) {
+    lvStage = s;
+    const n = LEVERS.length, L = s >= 1 && s <= n ? LEVERS[s - 1] : null;
+    const named = new Set(L ? LEVER_TEXT[s - 1].hl : []);
+    lvRows.classList.toggle("focus", named.size > 0);
+    lvKey.textContent = "";
+    if (s === 0) {
+      lvTitle.style.setProperty("--c", "var(--c-today)"); lvTitle.innerHTML = "<i></i>Passing all four tests at collection";
+      lvSub.textContent = "Garments out of 100 that pass all four tests now";
+    } else if (L) {
+      lvTitle.style.setProperty("--c", `var(${L.c})`); lvTitle.innerHTML = `<i></i>${esc(LEVER_TEXT[s - 1].title)}`;
+      lvSub.textContent = L.base ? "If large prints block: ready (grey), and what a recyclable print wins back"
+                                 : "Ready today (grey), plus what this one change adds";
+      const k = keyEl(L), t0 = el("span"), sw0 = el("i", "sw"); sw0.style.setProperty("--c", "var(--c-today)");
+      t0.append(sw0, L.base ? "ready if prints block" : "ready today"); k.prepend(t0);
+      k.id = "lvr-key"; lvKey.replaceWith(k); lvKey = k;
+    } else {
+      lvTitle.style.setProperty("--c", "var(--c-ready)"); lvTitle.innerHTML = "<i></i>The best change for each type";
+      lvSub.textContent = "Ready today (grey), plus the biggest gain from any one change";
+      const k = el("span", "key");
+      { const sp = el("span"), i = el("i", "sw"); i.style.setProperty("--c", "var(--c-today)"); sp.append(i, "ready today"); k.appendChild(sp); }
+      const used = new Set(T.map(r => BEST(r)[1]));  // only the changes that win somewhere
+      LEVERS.slice(0, 4).filter((Lx, j) => used.has(j)).forEach(Lx => { const sp = el("span"), i = el("i", "sw"); i.style.setProperty("--c", `var(${Lx.c})`); sp.append(i, Lx.nm); k.appendChild(sp); });
+      k.id = "lvr-key"; lvKey.replaceWith(k); lvKey = k;
+    }
+    rowEls.forEach(({ r, row, s0, s1, s2, tag, val }) => {
+      row.classList.toggle("hl", named.has(r.t));
+      tag.textContent = ""; tag.classList.remove("in");
+      if (s === 0) { setSeg(s0, r.today, "today"); setSeg(s1, 0); setSeg(s2, 0); val.textContent = Math.round(r.today); return; }  // the starting point
+      if (L) {
+        const [[v1, k1], [v2, k2] = [0, ""]] = L.parts(r);
+        setSeg(s0, L.base ? r.pbase : r.today, "today");  // prints: the lower start if large prints block
+        setSeg(s1, v1, k1, L.c); setSeg(s2, v2, k2, L.c);
+        val.textContent = pts(L.tot(r));
+        return;
+      }
+      const [v, j] = BEST(r);
+      setSeg(s0, r.today, "today"); setSeg(s1, v, "", LEVERS[j].c); setSeg(s2, 0);
+      val.textContent = pts(v);
+      const end = r.after[LEVERS[j].endpoint];
+      tag.textContent = LEVERS[j].nm; tag.style.left = (100 * end / MAX) + "%";
+      tag.classList.toggle("in", end / MAX > 0.8);
+    });
+  }
+  setLever(0);
+  table(document.getElementById("matrix-table"),
+    ["Garment type", "Garments", "Ready today (%)", "One kind of trim", "All trims", "Label", "Label range", "No elastane", "Single fibre", "Single layer", "If prints block (%)", "No large prints", "Unknown fibre and label recorded absent (%)"],
+    T.map(r => {
+      const g = (k) => `+${f1(r[k])} (${gci(r, k)})`;
+      return [name(r.t), fmt(r.n), `${f1(r.today)} (${f1(r.ci[0])}–${f1(r.ci[1])})`, g("trims_one"), g("trims_all"), g("label"),
+        `${f1(r.lab_lim[0])}–${f1(r.lab_lim[1])}`, g("elastane"), g("mono"), g("lining"), f1(r.pbase), g("prints"), f1(r.no_label)];
+    }));
+  scrolly(document.getElementById("lvr"), setLever);
+
+  // ---------- Scene 7: guideline cards show their impact (same data as the Levers chart) ----------
+  // G2 (one kind of trim, not several): the extra gain when all trims come off, beyond one kind
+  const GVAL = { trims_extra: (r) => r.trims_all - r.trims_one };
+  const GNOTE = { label: "an estimate", prints: "only if large prints block recycling" };
+  const GWORDS = { trims_extra: " more in 100 than with one kind removable" };
+  const lowerName = (t) => { const n = name(t); return n.startsWith("T-") ? n : n[0].toLowerCase() + n.slice(1); };
+  document.querySelectorAll(".card[data-impact]").forEach(card => {
+    const k = card.dataset.impact, val = GVAL[k] || ((r) => r[k]);
+    const top = T.slice(1).reduce((a, r) => (val(r) > val(a) ? r : a), T[1]);
+    const box = el("div", "gimpact");
+    box.appendChild(el("span", "gk", "In the data" + (GNOTE[k] ? `, ${GNOTE[k]}` : "")));
+    const p = el("p"); p.append(el("b", null, pts(val(T[0]))), GWORDS[k] || " in 100 garments ready");
+    p.appendChild(el("span", "gtop", `Most for ${lowerName(top.t)}: ${pts(val(top))}`));
+    box.appendChild(p); card.appendChild(box);
+  });
+
+  // ---------- Scene 8: the same bag, redesigned ----------
+  // One bag fills as the reader scrolls: today, four changes, all trims removable, then the caveats.
+  // The data gives the four changes only together, so they arrive together.
+  const B = DATA.bag, R = Math.round;
+  const rdBag = document.getElementById("rd-bag"), rd = bags.get(rdBag);
+  const rdNum = document.getElementById("rd-num"), rdOf = document.getElementById("rd-of"), rdW = document.getElementById("rd-w");
+  const today25 = R(B.today), withC = R(B.C.ready_pct), withD = R(B.D.ready_pct);
+  rd.cells.forEach((c, i) => { c.style.transitionDelay = `${(i % 10) * 14}ms`; });
+  const rdSteps = document.getElementById("rd-steps");
+  function rdCard(cvar, html) {
+    const st = el("div", "sc-step"), c = el("div", "sc-card");
+    c.style.setProperty("--c", `var(${cvar})`); c.innerHTML = html; st.appendChild(c); rdSteps.appendChild(st);
+    return c;
+  }
+  rdCard("--c-ready", `<p class="sc-kicker">Today</p><p class="sc-big">${today25} in 100</p>
+    <p>Today, <b>1 in 4</b> garments in the bag passes all four tests. By weight, 1 in 6 passes.</p>`);
+  rdCard("--c-ready", `<p class="sc-kicker">Change four things</p><h3>Four changes on every garment that can take them</h3>
+    <ul><li>One kind of trim that comes off</li><li>A label that lasts</li><li>No elastane</li><li>A single layer</li></ul>
+    <p class="sc-result"><b>+${withC - today25}</b> garments in 100 <span class="left">${withC} ready</span></p>`);
+  rdCard("--c-ready", `<p class="sc-kicker">Go further</p><h3>If all trims come off</h3>
+    <p>Making every trim removable, not just one kind, frees even more garments.</p>
+    <p class="sc-result"><b>+${withD - withC}</b> more in 100 <span class="left">up to ${withD} ready</span></p>`);
+  rdCard("--ink-2", `<p class="sc-kicker">How sure is this?</p><h3>A best case, not a forecast</h3>
+    <ul><li>The label change is an estimate. Within its measured limits: ${R(B.C.limits[0])} to ${R(B.D.limits[1])} in 100.</li>
+    <li>It does not include switching to a single-fibre fabric.</li>
+    <li>If large prints also block recycling: ${R(B.Cp.ready_pct)} to ${R(B.Dp.ready_pct)} in 100.</li></ul>`);
+  // legend under the bag
+  const rdKey = document.getElementById("rd-key");
+  [["on", "Ready today"], ["add", "Ready after the changes"], ["cond", "If all trims come off"]].forEach(([st, txt]) => {
+    const sp = el("span"); sp.append(teeIcon(st), txt); rdKey.appendChild(sp);
+  });
+  { const sp = el("span"); sp.append(el("i", "sw model"), "Dashed outline: model, not data"); rdKey.appendChild(sp); }
+
+  let rdShown = today25, rdTween = 0;
+  function rdCount(text, v) {  // animate a single number; ranges are set directly
+    cancelAnimationFrame(rdTween);
+    if (text) { rdNum.textContent = text; return; }
+    const from = rdShown, t0 = performance.now(), dur = reduce ? 0 : 450;
+    const step = (now) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      rdShown = R(from + (v - from) * (1 - Math.pow(1 - k, 3))); rdNum.textContent = rdShown;
+      if (k < 1) rdTween = requestAnimationFrame(step);
+    };
+    rdTween = requestAnimationFrame(step);
+  }
+  function setRedesign(s) {
+    rdBag.classList.toggle("model", s >= 1);  // dashed outline once it is a model
+    rd.cells.forEach((c, i) => {
+      const on = i < today25, add = s >= 1 && !on && i < withC, cond = s >= 2 && i >= withC && i < withD;
+      c.classList.toggle("on", on); c.classList.toggle("add", add); c.classList.toggle("cond", cond);
+      c.classList.remove("in", "gone");
+      c.style.fill = cond ? `url(#${rd.hatch})` : "";
+    });
+    if (s === 0) { rdCount(null, today25); rdShown = today25; rdOf.textContent = "in 100 ready today"; rdW.textContent = `By weight: ${R(B.today_w)} in 100`; }
+    else if (s === 1) { rdCount(null, withC); rdOf.textContent = "in 100 with four changes"; rdW.textContent = `By weight: ${R(B.C.by_weight_pct)} in 100`; }
+    else { rdCount(`${withC}–${withD}`); rdShown = withD; rdOf.textContent = s === 2 ? "in 100 if all trims come off" : "in 100: a best case";
+      rdW.textContent = `By weight: ${R(B.C.by_weight_pct)}–${R(B.D.by_weight_pct)} in 100`; }
+  }
+  scrolly(document.getElementById("rd"), setRedesign);
+  table(document.getElementById("bag-table"), ["Scenario", "Ready (%)", "95% CI", "By weight (%)", "If large prints block (%)"], [
+    ["Today", f1(B.today), `${f1(B.today_ci[0])}–${f1(B.today_ci[1])}`, f1(B.today_w), f1(B.today_p)],
+    ["Four changes, one kind of trim removable", f1(B.C.ready_pct), `${f1(B.C.ci[0])}–${f1(B.C.ci[1])}`, f1(B.C.by_weight_pct), f1(B.Cp.ready_pct)],
+    ["Four changes, all trims removable", f1(B.D.ready_pct), `${f1(B.D.ci[0])}–${f1(B.D.ci[1])}`, f1(B.D.by_weight_pct), f1(B.Dp.ready_pct)],
+  ]);
+})();
+</script>
+
+</body></html>

@@ -138,7 +138,7 @@ for (const item of entries('research', '#Research')) {
     const heading = copy.querySelector('h3');
     heading.replaceChildren();
     link(heading, item.title, item.detailPage);
-    details(copy, item.year, item.authors, item.supervisor && 'Supervisor — ' + item.supervisor);
+    details(copy, item.status, item.year, item.authors, item.supervisor && 'Supervisor — ' + item.supervisor);
     continue;
   }
   if (item.status) append(copy, 'span', item.status).className = 'status';
