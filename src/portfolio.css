@@ -223,6 +223,7 @@ hasti-hollyhock:focus-visible { outline: 2px solid #500d29; outline-offset: 3px;
   color: #500e29;
 }
 #Research .record { display: grid; grid-template-columns: 1fr; }
+#Research h3 a { margin: 0; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 #Research .record > div { position: relative; padding-right: 22%; }
 #Research .status { position: absolute; right: 0; top: 4px; font-size: .82rem; }
 #Research .record p:first-of-type { font-size: .85rem; color: #745659; }

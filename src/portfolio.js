@@ -130,13 +130,19 @@ for (const item of projects) {
 
 for (const item of entries('research', '#Research')) {
   const { copy } = record('#Research', item.title);
+  if (item.detailPage) {
+    const heading = copy.querySelector('h3');
+    heading.replaceChildren();
+    link(heading, item.title, item.detailPage);
+    append(copy, 'p', item.year);
+    continue;
+  }
   if (item.status) append(copy, 'span', item.status).className = 'status';
   details(copy, item.authors, item.year, item.venue);
   if (item.supervisor) append(copy, 'p', 'Supervisor — ' + item.supervisor);
   append(copy, 'p', item.abstract);
   link(copy, 'DOI', item.doi && (item.doi.startsWith('https://') ? item.doi : 'https://doi.org/' + item.doi));
-  link(copy, item.persianPdf ? 'English summary (PDF)' : 'PDF', item.pdf);
-  link(copy, 'Full thesis in Persian (PDF)', item.persianPdf);
+  link(copy, 'PDF', item.pdf);
   link(copy, 'Read more', item.link);
 }
 
