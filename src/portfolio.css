@@ -303,10 +303,21 @@ a.project-card { text-decoration: none; }
   color: #65525a;
   line-height: 1.45;
 }
+.project-card.upcoming { cursor: default; }
+.upcoming .project-caption { display: block; overflow: visible; }
+.project-tag {
+  display: inline-block;
+  margin: 14px 5% 0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #e9d9df;
+  color: #53293e;
+  font-size: .82rem;
+}
 .project-card:focus-visible { outline: 3px solid #500e29; outline-offset: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .project-cover img { transition: transform .4s ease; }
-  .project-card:is(:hover, :focus-visible) img { transform: scale(1.05); }
+  .project-card:not(.upcoming):is(:hover, :focus-visible) img { transform: scale(1.05); }
 }
 .project-dialog {
   width: min(92vw, 640px);

@@ -11,6 +11,7 @@ import { updateHotspots } from './interactives.js';
 import { updateMood, moodChanging } from './mood.js';
 import { updateMusic } from './music.js';
 import { updateFloatingLights } from '../world/floatingLights.js';
+import { updateSteam } from '../world/coffee.js';
 import { updateLeaves } from '../world/leaves.js';
 import { updateRack, rackMoving } from '../world/rack.js';
 import { updateCat, catWantsFrame } from '../world/cat.js';
@@ -63,6 +64,7 @@ function loop() {
     const step = Math.min(ambientTime, 0.1);
     ambientTime = 0;
     if (state.mode === 'play') updateFloatingLights(step);
+    if (updateSteam(camera, clock.elapsedTime) && state.mode === 'play' && !state.panel) invalidate();
     updateLeaves(step);
     updateCat(step);
   }

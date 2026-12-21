@@ -5,6 +5,7 @@ import { C } from '../config.js';
 import { part, canvasTex, addCollider, textTextures } from '../core/build.js';
 import { mat, brass, velvet, LINEN } from '../core/materials.js';
 import { scene } from '../core/renderer.js';
+import { addCoffeeDetails } from './coffee.js';
 import { RUG } from './rug.js';
 
 export let floorShade, floorLight;
@@ -95,6 +96,7 @@ export function buildLounge() {
   const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.037, 24), mat(0x5a3a28, { roughness: 0.3 }));
   coffee.rotation.x = -Math.PI / 2;
   coffee.position.set(mug.position.x, CT.h + 0.078, mug.position.z);
+  addCoffeeDetails(scene, coffee.position, CT.h + .003);
   for (const m of [mug, mugHandle, coffee]) { m.castShadow = true; scene.add(m); }
 
   part(scene, C.woodLight, 2.58, 2.98, 0, 0.48, -1.4, -1.0, 0.02);

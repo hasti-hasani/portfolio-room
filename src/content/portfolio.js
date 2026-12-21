@@ -38,6 +38,14 @@ export const portfolio = {
       "summary": "Explore how design choices affect whether 16,464 discarded garments can be recycled into new fibre.",
       "thumbnail": { "src": "projects/second-life.svg", "alt": "A garment bag with 25 of 100 shirts highlighted in green" },
       "detailPage": "research/second-life.html"
+    },
+    {
+      "title": "Approximation Algorithms for Set Cover",
+      "subtitle": "A Comparative Study",
+      "status": "Coming Soon",
+      "category": "Approximation Algorithms",
+      "summary": "A comparative study of approximation algorithms for the Set Cover problem, exploring computational efficiency, solution quality, and approximation guarantees against optimal solutions.",
+      "thumbnail": { "src": "projects/set-cover.svg", "alt": "Overlapping sets covering a collection of points" }
     }
   ],
   "research": [

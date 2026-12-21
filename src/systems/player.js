@@ -115,7 +115,11 @@ export function updatePlayer(dt) {
     player.z = 3.9 + (START.z - 3.9) * k;
     player.yaw = START.yaw * k;
     player.pitch = THREE.MathUtils.lerp(-0.02, START.pitch, k);
-    if (t > 3.5) { state.mode = 'play'; startTour(); }
+    if (t > 3.5) {
+      state.mode = 'play';
+      startTour();
+      import('./garmentFiles.js').then(m => m.preloadGarments()).catch(() => {});
+    }
   } else if (state.tween) {
     const tw = state.tween;
     tw.t += dt / tw.dur;

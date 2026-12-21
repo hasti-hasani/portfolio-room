@@ -224,9 +224,15 @@ function createViewer(target) {
     if (!active()) return;
     dracoLoader ??= new DRACOLoader(new THREE.LoadingManager().setURLModifier(url => dracoFiles[url] ?? url));
     const loader = new GLTFLoader().setDRACOLoader(dracoLoader);
+    const loadGarment = async url => {
+      const files = await import('../systems/garmentFiles.js').catch(() => null);
+      if (!files) return loader.loadAsync(url);
+      const data = await files.garmentFile(url);
+      return loader.parseAsync(data, THREE.LoaderUtils.extractUrlBase(url));
+    };
     const load = url => {
       if (!v.assets.has(url)) {
-        v.assets.set(url, loader.loadAsync(url).then(({ scene }) => scene).catch(error => {
+        v.assets.set(url, loadGarment(url).then(({ scene }) => scene).catch(error => {
           v.assets.delete(url);
           throw error;
         }));

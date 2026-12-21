@@ -1,4 +1,5 @@
 // The side panel that opens for each object, filled from content.js
+import { wardrobeSpeech } from './wardrobeSpeech.js';
 import P from '../content.js';
 import { renderMemories } from './memories.js';
 import { $, h } from '../util.js';
@@ -53,6 +54,7 @@ export const PANELS = {
           })))));
       const stage = h('div', { class: 'wardrobe-stage' }, character, lights,
         h('div', { class: 'wardrobe-curtains', 'aria-hidden': 'true' }, curtains));
+      const speech = wardrobeSpeech(stage, $('#panel'));
       const status = h('p', { class: 'wardrobe-status', role: 'status', hidden: true });
       const clothing = h('div', { class: 'wardrobe-menu', role: 'group', 'aria-label': 'Clothing' });
       const colors = { skin: '#ffffff', eyes: null, hair: null };
@@ -65,6 +67,7 @@ export const PANELS = {
             'aria-pressed': String(colors[key] === color),
             onclick: event => {
               for (const button of group.children) button.setAttribute('aria-pressed', String(button === event.currentTarget));
+              if (colors[key] !== color) speech.recolor();
               colors[key] = color;
               selectedName.textContent = name;
               setViewerColors(character, colors);
@@ -114,6 +117,7 @@ export const PANELS = {
       const clothingTab = h('button', { type: 'button', 'aria-pressed': 'true', onclick: () => showOptions(false) }, 'Clothing');
       const appearanceTab = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => showOptions(true) }, 'Appearance');
       const showOptions = appearance => {
+        speech.focus(appearance);
         setViewerFaceFocus(character, appearance);
         clothing.hidden = appearance;
         appearanceOptions.hidden = !appearance;
@@ -133,6 +137,7 @@ export const PANELS = {
       let outfitIndex = -1;
       const select = async nextOutfit => {
         if (nextOutfit === outfitIndex && status.hidden) return;
+        speech.changing();
         const initial = outfitIndex < 0;
         lights.hidden = !initial;
         const request = ++latest;
@@ -159,6 +164,7 @@ export const PANELS = {
         status.hidden = shown;
         if (shown) {
           outfitIndex = nextOutfit;
+          speech.shown(garments[nextOutfit].title, initial || motion.matches ? 0 : 250);
           for (const [index, button] of Array.from(clothing.children).entries()) button.setAttribute('aria-pressed', String(index === outfitIndex));
         } else {
           status.textContent = 'Could not load the look. Select it to retry.';
@@ -189,6 +195,7 @@ export const PANELS = {
 };
 
 export function openPanel(key) {
+  $('#panel').stopSpeech?.();
   $('#panel').albumCleanup?.();
   disposeViewer();
   const def = PANELS[key];
@@ -206,6 +213,7 @@ export function openPanel(key) {
   $('#panel-close').focus({ preventScroll: true });
 }
 export function closePanel() {
+  $('#panel').stopSpeech?.();
   $('#panel').albumCleanup?.();
   $('#panel-body .wardrobe-lights')?.remove();
   disposeViewer();

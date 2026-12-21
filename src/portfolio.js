@@ -109,9 +109,12 @@ function showProject(item) {
 }
 
 for (const item of projects) {
-  const card = document.createElement(item.detailPage ? 'a' : 'button');
+  const upcoming = item.status === 'Coming Soon';
+  const card = document.createElement(upcoming ? 'article' : item.detailPage ? 'a' : 'button');
   card.className = 'project-card';
-  if (item.detailPage) {
+  if (upcoming) {
+    card.classList.add('upcoming');
+  } else if (item.detailPage) {
     card.href = item.detailPage;
   } else {
     card.setAttribute('aria-haspopup', 'dialog');
@@ -123,12 +126,14 @@ for (const item of projects) {
   const image = item.thumbnail || item.images?.[0];
   if (image) projectImage(cover, image);
   else append(cover, 'strong', item.title || item.category || 'Project');
-  if (item.category) append(cover, 'span', item.category).className = 'project-label';
+  if (item.category || upcoming) append(cover, 'span', upcoming ? item.status : item.category).className = 'project-label';
   if (item.year) append(card, 'small', item.year);
   if (image) append(card, 'strong', item.title);
+  if (item.subtitle) append(card, 'em', item.subtitle).className = 'project-caption';
   if (item.summary || item.description) {
     append(card, 'span', item.summary || item.description).className = 'project-caption';
   }
+  if (upcoming && item.category) append(card, 'span', item.category).className = 'project-tag';
   grid.append(card);
 }
 

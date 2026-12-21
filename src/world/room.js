@@ -30,8 +30,9 @@ function drawFloor(g, w, h) {
 export function buildRoom() {
   // The planks take their random numbers first; with photo textures they are laid out but not painted,
   // so everything built after them still gets the same numbers (and the same look)
+  // Keep the wood photo and use the old roughness map's average for the whole floor.
   const floorMat = HQ
-    ? (drawFloor({ fillRect() {} }, 1024, 1024), mat(0xfff8f0, pbr('laminate_floor_02', [3, 2.5])))
+    ? (drawFloor({ fillRect() {} }, 1024, 1024), mat(0xfff8f0, pbr('laminate_floor_02', [3, 2.5], 'd', 1, 0.38)))
     : mat(0xffffff, { map: canvasTex(1024, 1024, drawFloor, [3, 3]), roughness: 0.75 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, 2 * Z), floorMat);
   floor.rotation.x = -Math.PI / 2;

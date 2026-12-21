@@ -18,8 +18,9 @@ export default {
     title: project.title,
     year: project.year,
     summary: project.summary,
-    tags: [project.category],
-    link: '../' + project.detailPage,
+    venue: project.subtitle,
+    tags: [project.status, project.category].filter(Boolean),
+    link: project.detailPage ? '../' + project.detailPage : '',
     image: '../' + project.thumbnail.src,
     linkText: project.category === 'Interactive data story' ? 'Explore the story' : 'View case study',
   })),
@@ -95,6 +96,7 @@ export default {
     { title: "Short dress", model: "assets/models/pos/short-dress-print.glb", image: "assets/garments/short-dress.png", color: "#be9799" },
     { title: "MATRIX", model: "assets/models/pos/matrix-look.glb", image: "assets/garments/matrix.webp", color: "#302d30" },
     { title: "Long dress", model: "assets/models/pos/long-dress-look.glb", image: "assets/garments/long-dress.webp", color: "#ded7c9" },
+    { title: "HOODY", model: "assets/models/pos/hoody-look.glb", image: "assets/garments/hoody.webp", color: "#6896a7" },
   ],
 
   // Shown only when someone clicks a painting, or the little label on the corner of the rug
