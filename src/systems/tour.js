@@ -1,3 +1,4 @@
+import { playSfx } from './audio.js';
 import { h } from '../util.js';
 import { state } from '../core/state.js';
 import { goTo, resolve } from './player.js';
@@ -68,7 +69,10 @@ export function startTour(restarting = false) {
     text.textContent = description;
     next.textContent = index === stops.length - 1 ? 'Explore' : 'Next →';
     goTo(view, () => {
-      if (key === 'puchoo') greetPuchoo();
+      if (key === 'puchoo') {
+        greetPuchoo();
+        playSfx('meow', { gain: 0.65 });
+      }
       if (!reduced) timer = setTimeout(advance, 3500);
     });
     if (reduced) state.tween.t = 1;

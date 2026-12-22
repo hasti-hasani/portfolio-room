@@ -1,3 +1,4 @@
+import { playSfx } from '../systems/audio.js';
 // The studio cat (a tuxedo, see TuxedoCat.js) and its bed beside the work desk.
 // The cat wanders the free floor by itself, keeps out of the visitor's way, and hops and looks at you when clicked.
 // It loads on the side (lateManager), so "Step inside" never waits for it.

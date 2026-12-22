@@ -41,7 +41,7 @@ export function wardrobeSpeech(stage, panel) {
   function activity() {
     clearTimeout(idleTimer);
     if (greeted && !loading && !disposed && !document.hidden) {
-      idleTimer = setTimeout(() => say(idle), 30000 + Math.random() * 15000);
+      idleTimer = setTimeout(() => say(idle), 12000 + Math.random() * 6000);
     }
   }
   function visibility() {
@@ -82,7 +82,7 @@ export function wardrobeSpeech(stage, panel) {
         lastRush = now;
         switches = [];
         say(['Girl, let me breathe!'], wait);
-      } else if (Math.random() < 0.3) {
+      } else if (Math.random() < 0.5) {
         const specific = outfits[title];
         say(specific && !recent.has(specific) && Math.random() < 0.5 ? [specific] : changes, wait);
       }
@@ -93,7 +93,7 @@ export function wardrobeSpeech(stage, panel) {
       hide();
     },
     recolor() {
-      if (greeted && !loading && Math.random() < 0.3) say(appearance);
+      if (greeted && !loading && Math.random() < 0.5) say(appearance);
     },
   };
 }

@@ -50,35 +50,55 @@ export function buildRack() {
     part(rack, mat(col, LINEN), RX - 0.15, RX + 0.15, y0, y0 + 0.045, z - 0.13, z + 0.13, 0.015);
     return y0 + 0.045;
   }, 0.21);
-  // A garment hanging from its shoulders: a soft, flattened tube, pinched to a seam where the hanger holds it,
-  // with sloping shoulders, folds that deepen toward the hem and a slightly uneven hem. `widths` is [t, half-width] down its length.
-  function hangingGarment(len, widths, depth, ph) {
-    const geo = new THREE.CylinderGeometry(1, 1, len, 32, 14, true);
-    geo.translate(0, -len / 2, 0);   // top edge at y = 0
-    const width = t => {
-      for (let i = 1; i < widths.length; i++) if (t <= widths[i][0]) {
-        const [t0, w0] = widths[i - 1], [t1, w1] = widths[i];
-        return w0 + (w1 - w0) * (t - t0) / (t1 - t0);
-      }
-      return widths.at(-1)[1];
+  // Trace both faces of the cloth from the neckline to the hem.
+  function garmentSurface(g, phase) {
+    const dress = g.w === DRESS;
+    const coat = g.w === COAT;
+    return (angle, t) => {
+      const u = Math.sin(angle);
+      const front = Math.cos(angle);
+      const row = g.w.findIndex(([level]) => level > t);
+      const [a, w0] = g.w[row < 0 ? g.w.length - 2 : row - 1];
+      const [b, w1] = g.w[row < 0 ? g.w.length - 1 : row];
+      const width = THREE.MathUtils.lerp(w0, w1, (t - a) / (b - a));
+      const neck = Math.max(0, 1 - (u / .46) ** 2);
+      const scoop = front > 0 ? (dress ? .095 : .056) : .018;
+      const shoulder = .012 + .049 * Math.abs(u) ** 1.6 + neck * scoop;
+      const hem = .007 * Math.sin(phase + 13*u) + .007 * u;
+      const fullness = dress ? .007 + .017 * Math.max(0, t - .34) : .008;
+      const folds = Math.sin(u * 15 + phase + .65*t) + .38 * Math.sin(u * 28 - t);
+      const depth = g.d * (.48 + .52 * Math.min(1, t * 7)) + fullness * folds;
+      const waist = dress ? .018 * Math.exp(-(((t - .34) / .08) ** 2)) : 0;
+      return new THREE.Vector3(
+        u * width + .009 * t * Math.sin(phase + t * 4),
+        -.1 - shoulder * (1 - t) - t * (g.len + hem),
+        front * (depth - waist) + (coat ? .006 : .003) * Math.sin(t * 9 + phase)
+      );
     };
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      // clamped: the top row can come out a hair above 0 after translate(), and t ** 1.3 of a negative t is NaN
-      const t = Math.max(0, -pos.getY(i) / len), a = Math.atan2(pos.getZ(i), pos.getX(i));
-      const w = width(t), d = depth * Math.min(1, 0.3 + t * 5);
-      const x = Math.cos(a) * w;
-      let z = Math.sin(a) * d;
-      z += Math.sign(z) * 0.012 * t ** 1.3 * (1 + Math.sin(x * 38 + ph));   // folds, always bulging outward
-      const y = -t * len - 0.035 * (x / w) ** 2 * Math.max(0, 1 - t * 4) + 0.008 * t * t * Math.sin(a * 6 + ph);
-      pos.setXYZ(i, x * (1 + 0.04 * t * Math.sin(a * 3 + ph)), y, z);
-    }
-    geo.computeVertexNormals();
-    return geo;
   }
-  const DRESS = [[0, 0.17], [0.15, 0.17], [0.38, 0.14], [1, 0.25]];
-  const SHIRT = [[0, 0.19], [0.2, 0.19], [1, 0.18]];
-  const COAT = [[0, 0.2], [0.2, 0.21], [1, 0.23]];
+
+  function drape(surface, around, rows) {
+    const geometry = new THREE.CylinderGeometry(1, 1, 1, around, rows, true);
+    const positions = geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const angle = (i % (around + 1)) * 2 * Math.PI / around;
+      const t = Math.floor(i / (around + 1)) / rows;
+      const point = surface(angle, t);
+      positions.setXYZ(i, point.x, point.y, point.z);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }
+
+  function piping(group, points, radius, material) {
+    const path = new THREE.CatmullRomCurve3(points);
+    const geometry = new THREE.TubeGeometry(path, points.length * 2, radius, 5);
+    group.add(new THREE.Mesh(geometry, material));
+  }
+
+  const DRESS = [[0,.165],[.16,.18],[.34,.126],[.46,.165],[1,.282]];
+  const SHIRT = [[0,.182],[.18,.188],[.7,.162],[1,.18]];
+  const COAT = [[0,.19],[.2,.194],[.45,.17],[1,.218]];
   const gColor = i => P.garments?.[i]?.color || ['#e8b9b5', '#b7cbb0', '#c2d6e2'][i];
   // side by side as on a real rail, each turned a touch differently; the first three take their colours from content.js
   const GARMENTS = [
@@ -93,23 +113,54 @@ export function buildRack() {
   GARMENTS.forEach((g, i) => {
     const hg = new THREE.Group();   // pivots on the rail, so it can swing
     hg.position.set(RX + (rnd() - 0.5) * 0.03, RAIL_Y, RZ0 + 0.13 + i * (RZ1 - RZ0 - 0.26) / (GARMENTS.length - 1));
-    hg.rotation.y = (rnd() - 0.5) * 0.14;
+    hg.rotation.y = .57 + .05 * i + (rnd() - .5) * .08;
     rack.add(hg);
     const hook = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 5, 14, Math.PI + 0.5), rackBrass);
     hook.rotation.z = -0.5;
-    rod3([-0.02, -0.09, 0], [-0.02, 0, 0], 0.003, rackBrass, hg);
+    hook.rotation.y = -hg.rotation.y;
+    rod3([0, -.09, 0], [-.02 * Math.cos(hg.rotation.y), 0, -.02 * Math.sin(hg.rotation.y)], .003, rackBrass, hg);
     hg.add(hook);
-    for (const s of [-1, 1]) rod3([0, -0.09, 0], [s * 0.12, -0.13, 0], 0.007, hangerWood, hg);
+    for (const s of [-1, 1]) rod3([0, -0.09, 0], [s * 0.168, -0.156, 0], 0.007, hangerWood, hg);
     const cloth = mat(new THREE.Color(g.col), { ...LINEN, side: THREE.DoubleSide });
-    const body = new THREE.Mesh(hangingGarment(g.len, g.w, g.d, rnd() * 6), cloth);
-    body.position.y = -0.085;
-    hg.add(body);
-    if (g.sleeve) for (const s of [-1, 1]) {   // sleeves hang loose down the sides
-      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, g.sleeve, 14, 1, true), cloth);
-      sl.position.set(s * (g.w[0][1] - 0.012), -0.12 - g.sleeve / 2, 0);
-      sl.rotation.z = s * 0.05;
-      sl.scale.z = 0.8;
-      hg.add(sl);
+    const surface = garmentSurface(g, rnd() * 6);
+    hg.add(new THREE.Mesh(drape(surface, 64, 24), cloth));
+    const trim = mat(new THREE.Color(g.col).multiplyScalar(.68), { side: THREE.DoubleSide });
+    piping(hg, Array.from({length: 33}, (_, j) => surface(j * Math.PI / 16, 0)), .004, trim);
+
+    if (g.w === DRESS) {
+      for (const t of [.325, .35]) {
+        piping(hg, Array.from({length: 33}, (_, j) => surface(j * Math.PI / 16, t)), .005, trim);
+      }
+    } else {
+      const placket = t => surface(0, t).add(new THREE.Vector3(0, 0, .002));
+      piping(hg, Array.from({length: 18}, (_, j) => placket(j / 17)), .004, trim);
+      for (let j = 0; j < 5; j++) {
+        const button = new THREE.Mesh(new THREE.SphereGeometry(.007, 8, 6), rackBrass);
+        button.position.copy(placket(.21 + j * .15));
+        button.scale.z = .55;
+        hg.add(button);
+      }
+      for (const side of [-1, 1]) {
+        const sleeve = (angle, t) => {
+          const width = THREE.MathUtils.lerp(.063, .036, t);
+          const elbow = .016 * Math.sin(Math.PI * t);
+          return new THREE.Vector3(
+            side * (.155 + .069 * Math.sin(t * 1.9) + elbow) + width * Math.sin(angle),
+            -.144 - g.sleeve * t - .034 * Math.abs(Math.sin(angle)) * (1-t),
+            .015 + .024 * t + width * .68 * Math.cos(angle) + .005 * Math.sin(15*t + side)
+          );
+        };
+        hg.add(new THREE.Mesh(drape(sleeve, 18, 14), cloth));
+        piping(hg, Array.from({length: 19}, (_, j) => sleeve(j * Math.PI / 9, .95)), .004, trim);
+        const collar = new THREE.BufferGeometry();
+        const tip = g.w === COAT ? -.31 : -.215;
+        collar.setAttribute('position', new THREE.Float32BufferAttribute([
+          0,-.167,.041, side*.072,-.109,.029, side*.107,-.172,.071, side*.045,tip,.078
+        ], 3));
+        collar.setIndex([0,1,2,0,2,3]);
+        collar.computeVertexNormals();
+        hg.add(new THREE.Mesh(collar, trim));
+      }
     }
     hg.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     hangers.push(hg);

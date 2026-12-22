@@ -64,7 +64,7 @@ const frames = [
 ].map(([alt,story],i) => ({alt,story,image:'assets/memories/'+(i+1)+'.webp'}));
 
 export function renderMemories(el) {
-  let index = 0, start;
+  let index = 0, start, autoplayTimer, lastPhoto;
   const strip = h('div', { class: 'prints' });
   const count = h('span', { 'aria-live': 'polite' });
   const sparks = h('div', { class:'print-sparks', 'aria-hidden':'true' },
@@ -98,6 +98,18 @@ export function renderMemories(el) {
       print.setAttribute('aria-hidden', side !== 0);
       if (!print.hidden && !print.firstChild.hasAttribute('src')) print.firstChild.src = frames[i].image;
     });
+    if (lastPhoto !== index) {
+      lastPhoto = index;
+      clearTimeout(autoplayTimer);
+      const clip = clipControls.get(index);
+      if (clip && !reduced) {
+        autoplayTimer = setTimeout(() => {
+          if (document.hidden || !panel.classList.contains('open') || activeClip) return;
+          if (clip.video.hasAttribute('src')) clip.video.currentTime = 0;
+          clip.button.click();
+        }, 2000);
+      }
+    }
   }
   const prints = frames.map(({alt,story}) => h('figure', {
     onclick: e => move(Number(e.currentTarget.dataset.side)),
@@ -113,14 +125,15 @@ export function renderMemories(el) {
   });
   strip.addEventListener('click',e => { if(start === null) e.stopPropagation(); },true);
   const panel = el.closest('#panel');
-  panel.onkeydown = e => {
+  function navigateAlbum(e) {
     if (!panel.classList.contains('memory-panel') || !panel.classList.contains('open')) return;
     if (['ArrowLeft','ArrowRight'].includes(e.key)) {
       e.stopPropagation();
       e.preventDefault();
       move(e.key === 'ArrowRight' ? 1 : -1);
     }
-  };
+  }
+  window.addEventListener('keydown', navigateAlbum, true);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dots = frames.map(({alt},i)=>h('button',{
     type:'button','aria-label':(i+1)+' · '+alt,onclick:()=>move(i-index)
@@ -133,6 +146,7 @@ export function renderMemories(el) {
     [10, ['cat', 'cat video']],
   ]);
   const clipObservers = [];
+  const clipControls = new Map();
   let activeClip;
   function stopClip() {
     if (!activeClip) return;
@@ -147,6 +161,7 @@ export function renderMemories(el) {
     const video = h('video', { muted:'', playsinline:'', preload:'none', 'aria-label':label });
     video.muted = true;
     const button = h('button', { type:'button', class:'hug-play', 'aria-label':'Play ' + label }, '▶');
+    clipControls.set(frame, { video, button });
     video.addEventListener('playing', () => {
       if (activeClip?.video !== video || index !== frame) return video.pause();
       video.classList.add('playing');
@@ -157,6 +172,7 @@ export function renderMemories(el) {
     button.onclick = event => {
       event.stopPropagation();
       if (index !== frame) return;
+      clearTimeout(autoplayTimer);
       const playing = activeClip?.video === video;
       stopClip();
       if (playing) return;
@@ -236,11 +252,12 @@ export function renderMemories(el) {
   };
   strip.onpointerleave=()=>{sparks.style.translate='0px 0px';};
   panel.albumCleanup=()=>{
+    clearTimeout(autoplayTimer);
     stopClip();
     stopMusic();
     for (const observer of clipObservers) observer.disconnect();
     resetLights();
-    panel.onkeydown=null;
+    window.removeEventListener('keydown', navigateAlbum, true);
     panel.albumCleanup=null;
     el.replaceChildren();
   };

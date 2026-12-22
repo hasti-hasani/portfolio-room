@@ -1,4 +1,4 @@
-import { sleepBlink } from './sleepBlink.js';
+import { wardrobeBlink } from './wardrobeBlink.js';
 import * as THREE from 'three';
 
 // Pitch, tilt, presentation turn, sideways glance (degrees), duration (ms).
@@ -34,7 +34,7 @@ export function wardrobeMotion(view, controls, title) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let dragging = false, timer, gesture, idleCount = 0;
   const allowed = () => !dragging && !document.hidden && !reduced.matches && !view.pending;
-  const blink = title === 'Sleep dress' ? sleepBlink(model) : null;
+  const blink = wardrobeBlink(model, title);
   let blinkTimer, blinkStart;
   function scheduleBlink() {
     clearTimeout(blinkTimer);

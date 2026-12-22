@@ -138,7 +138,7 @@ button { font: inherit; }
 }
 .wardrobe-intro {
   grid-area: intro; max-width: 46ch; margin: 0;
-  padding: clamp(77px, 8.2vw, 122px) clamp(18px, 3vw, 42px) 18px;
+  padding: 18px clamp(18px, 3vw, 42px);
   line-height: 1.4;
 }
 .wardrobe-stage {
@@ -146,7 +146,7 @@ button { font: inherit; }
   position: relative; isolation: isolate; overflow: hidden; min-width: 0;
   background: url('/studio/assets/atelier-backdrop.webp') center / cover no-repeat, #efd0d1;
 }
-.wardrobe .viewer { height: calc(100dvh - 24px); min-height: 460px; max-height: none; aspect-ratio: auto; background: transparent; }
+.wardrobe .viewer { height: calc(100dvh - clamp(84px, 9vw, 148px)); min-height: 360px; max-height: none; aspect-ratio: auto; background: transparent; }
 .wardrobe .viewer canvas { width: 100%; height: 100%; cursor: grab; }
 .wardrobe .viewer canvas:active { cursor: grabbing; }
 .wardrobe-lights {
@@ -262,10 +262,10 @@ button { font: inherit; }
 @media (max-width: 640px) {
   #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 82vh; transform: translateY(calc(100% + 16px)); }
   #panel.wardrobe-panel { inset: 8px; height: auto; }
-  .wardrobe-panel .panel-head { right: 0; justify-content: center; padding: 16px 48px 0; text-align: center; }
+  .wardrobe-panel .panel-head { position: relative; justify-content: center; padding: 16px 48px 10px; text-align: center; }
   .wardrobe-panel .close { position: absolute; top: 10px; right: 10px; }
   .wardrobe { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: 'intro' 'stage' 'rack'; }
-  .wardrobe-intro { justify-self: center; padding: 60px 24px 12px; text-align: center; font-size: 14px; }
+  .wardrobe-intro { justify-self: center; padding: 12px 24px; text-align: center; font-size: 14px; }
   .wardrobe .viewer { height: clamp(330px, 50dvh, 550px); min-height: 0; }
   .wardrobe-options { margin: 10px 10px 14px; }
   #hud { top: 12px; right: 12px; }

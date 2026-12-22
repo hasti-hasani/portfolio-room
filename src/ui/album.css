@@ -65,7 +65,8 @@
 .album-line button::after {content:'';display:block;margin:auto;width:6px;height:6px;border-radius:50%;background:#c59b92;transition:scale .2s}
 .album-line button:hover::after {scale:1.45}
 .album-line button[aria-current=step]::after {background:#935451;scale:1.7;box-shadow:0 0 0 2px #fff9ee,0 0 8px 3px #ffd295}
-.memory-panel .album-audio {position:absolute;right:calc(3vw + 58px);top:22px;z-index:6;background:#fffaf4cf}
+.memory-panel .album-audio {position:absolute;right:calc(3vw + 58px);top:22px;z-index:6;background:#fffaf4;color:#432a34}
+.memory-panel .album-audio[aria-pressed="true"] {background:#55313f;color:#fffaf4}
 .print-sparks {transition:translate .55s ease-out}
 .print-sparks.gather span {animation-play-state:paused}
 .print-sparks.gather i::before {width:6px;height:6px;box-shadow:0 0 8px #fff6db}

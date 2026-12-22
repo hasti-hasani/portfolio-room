@@ -1,5 +1,12 @@
-// Sleep dress only. Coordinates below are millimetres in the avatar's bind pose.
-export function sleepBlink(model) {
+// The outfits share Mara's facial geometry. These offsets align the posed
+// MATRIX and HOODY meshes to the Sleep dress eyelid coordinates in millimetres.
+const eyeOrigins = {
+  MATRIX: [1653.3, 4.6],
+  HOODY: [1552, -2.6],
+};
+
+export function wardrobeBlink(model, title) {
+  const [eyeHeight, faceDepth] = eyeOrigins[title] ?? [1655, 0];
   const parts = [];
   model.traverse(mesh => {
     if (!mesh.isMesh) return;
@@ -11,8 +18,8 @@ export function sleepBlink(model) {
     const vertices = [];
     for (let i = 0; i < position.count; i++) {
       const x = Math.abs(position.getX(i)) * 1000;
-      const y = position.getY(i) * 1000 - 1655;
-      const z = position.getZ(i) * 1000;
+      const y = position.getY(i) * 1000 - eyeHeight;
+      const z = position.getZ(i) * 1000 - faceDepth;
       if (eye) {
         vertices.push([i, position.getY(i), position.getZ(i), 0, -.003]);
         continue;

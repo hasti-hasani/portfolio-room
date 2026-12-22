@@ -190,6 +190,17 @@ function createViewer(target) {
       v.platform?.removeFromParent();
       disposeModel(v.platform);
       const obj = new THREE.Group().add(avatar);
+      if (title === 'Long dress') {
+        avatar.traverse(mesh => {
+          // Only the two printed skirt panels use this material.
+          if (!mesh.isMesh || mesh.material.name !== 'Material_Graphic_127425') return;
+          // Keep the texture cutouts while letting the visible fabric write depth.
+          mesh.material.alphaTest = 0.5;
+          mesh.material.transparent = false;
+          mesh.material.depthWrite = true;
+          mesh.material.needsUpdate = true;
+        });
+      }
       v.avatar = avatar;
       applyColors(v.avatar, v.colors ?? { skin: '#ffffff', eyes: null });
       obj.updateMatrixWorld(true);

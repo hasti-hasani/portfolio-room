@@ -1,4 +1,5 @@
 // The side panel that opens for each object, filled from content.js
+import { addWardrobeMusic } from './wardrobeMusic.js';
 import { wardrobeSpeech } from './wardrobeSpeech.js';
 import P from '../content.js';
 import { renderMemories } from './memories.js';
@@ -54,6 +55,7 @@ export const PANELS = {
           })))));
       const stage = h('div', { class: 'wardrobe-stage' }, character, lights,
         h('div', { class: 'wardrobe-curtains', 'aria-hidden': 'true' }, curtains));
+      addWardrobeMusic(stage, $('#panel'));
       const speech = wardrobeSpeech(stage, $('#panel'));
       const status = h('p', { class: 'wardrobe-status', role: 'status', hidden: true });
       const clothing = h('div', { class: 'wardrobe-menu', role: 'group', 'aria-label': 'Clothing' });
@@ -195,6 +197,7 @@ export const PANELS = {
 };
 
 export function openPanel(key) {
+  $('#panel').stopWardrobeMusic?.();
   $('#panel').stopSpeech?.();
   $('#panel').albumCleanup?.();
   disposeViewer();
@@ -213,6 +216,7 @@ export function openPanel(key) {
   $('#panel-close').focus({ preventScroll: true });
 }
 export function closePanel() {
+  $('#panel').stopWardrobeMusic?.();
   $('#panel').stopSpeech?.();
   $('#panel').albumCleanup?.();
   $('#panel-body .wardrobe-lights')?.remove();

@@ -4,7 +4,7 @@ const STEP_FILES = {
   wood: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `assets/sounds/footstep_0${i}.ogg`),
   rug: [],   // no carpet recordings: on the rug the wood steps are muffled instead
 };
-const SFX_FILES = ['door_latch', 'door_open', 'door_close'];
+const SFX_FILES = ['door_latch', 'door_open', 'door_close', 'meow'];
 export const sound = { ctx: null, master: null, on: true, steps: { wood: [], rug: [] }, sfx: {} };   // on by default, starts on "Step inside"
 
 const fetchAudio = url => fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
@@ -61,6 +61,38 @@ export function playSfx(name, { delay = 0, rate = 1, gain = 1 } = {}) {
   g.gain.value = gain;
   src.connect(g).connect(sound.master);
   src.start(sound.ctx.currentTime + delay);
+}
+
+export function playWindGust(duration) {
+  const ctx = sound.ctx;
+  if (!sound.on || ctx?.state !== 'running') return;
+  const source = ctx.createBufferSource();
+  const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const samples = noise.getChannelData(0);
+  let air = 0;
+  for (let i = 0; i < samples.length; i++) {
+    air = .97 * air + .03 * (2 * Math.random() - 1);
+    samples[i] = air;
+  }
+  source.buffer = noise;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  const volume = ctx.createGain();
+  const now = ctx.currentTime;
+  filter.frequency.setValueAtTime(340, now);
+  filter.frequency.linearRampToValueAtTime(950, now + duration * .5);
+  filter.frequency.linearRampToValueAtTime(280, now + duration);
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(.32, now + duration * .45);
+  volume.gain.linearRampToValueAtTime(0, now + duration);
+  source.connect(filter).connect(volume).connect(sound.master);
+  source.onended = () => {
+    source.disconnect();
+    filter.disconnect();
+    volume.disconnect();
+  };
+  source.start(now);
 }
 
 let lastStep = -1;

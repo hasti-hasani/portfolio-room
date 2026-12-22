@@ -6,3 +6,7 @@ Sounds used by the page — all from "RPG Audio" by Kenney (https://kenney.nl, C
   door_close.ogg                      doorClose_1.ogg     room door closing
 
 kenney_rpg-audio.zip is the original download; it is not used by the page and can be deleted before publishing.
+
+meow.ogg — “Meow” by Dan Crosby (Dcrosby), CC BY-SA 3.0. Unchanged.
+https://commons.wikimedia.org/wiki/File:Meow.ogg
+https://creativecommons.org/licenses/by-sa/3.0/

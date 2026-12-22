@@ -14,8 +14,8 @@ export function buildDesk() {
   addCollider(-2.2, -0.8, -2.5, -1.8);
   const camera = new THREE.Group();
   scene.add(camera);
-  camera.position.set(-1.89, .76, -2.045);
-  camera.rotation.y = .18;
+  camera.position.set(1.25, .424, .40);
+  camera.rotation.y = -Math.PI / 2;
   camera.scale.setScalar(.72);
   const leather = mat(0x854433), enamel = mat(0xffe6bc), rim = mat(0x33262b);
   part(camera, enamel, -.112, .112, 0, .139, -.048, .048, .012);
@@ -28,7 +28,7 @@ export function buildDesk() {
     rod3([0,.068,z],[0,.068,end],r,m,camera);
   }
   rod3([-.012,.082,.105],[-.012,.082,.107],.007,enamel,camera);
-  makeInteractive(camera,'memories','My story',[-1.89,.96,-2.045],[-1.98,-1.18,-1.89,.84,-2.045]);
+  makeInteractive(camera,'memories','My story',[1.25,.58,.40],[.48,.40,1.25,.51,.40]);
 
   // An ergonomic desk chair: a curved mesh back with lumbar support and a headrest, padded seat, armrests,
   // a gas lift and a five-star base on castors. It faces the desk (−z), turned a touch toward the room.
